@@ -89,7 +89,7 @@ test.describe('Product Catalog Search @ui @catalog', () => {
     await expect(page.locator('.features_items .product-image-wrapper')).toHaveCount(0);
   });
 
-  test('@AE-06 @ui @catalog verifies all products and a product detail page', async ({
+  test('@AE-06 @P0 @Productcatalogue @UI verifies all products and a product detail page', async ({
     page,
     homePage,
     productsPage,
@@ -115,7 +115,7 @@ test.describe('Product Catalog Search @ui @catalog', () => {
     await assertNoInterstitialBlock(page);
     await productsPage.verifyProductsForSelectedBrands();
   });
-  
+
   //@AE-11 @ui @catalog add multiple products to cart and verify both products are in the cart
   test('@AE-11 @P0 @CartMultipleItems @UI add multiple products to cart and verify both products are in the cart',
     async ({ page, homePage, productsPage, cartPage }) => {

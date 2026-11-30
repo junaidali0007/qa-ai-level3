@@ -90,7 +90,7 @@ test.describe('Accounts & Auth API Contracts @api', () => {
 });
 
 test.describe('@AE-22 Account API Crud', () => {
-  test('creates, retrieves, updates, and deletes the same account', async ({
+  test('@AE-22 @API11 creates, retrieves, updates, and deletes the same account', async ({
     accountsApi,
     request,
   }) => {
@@ -122,7 +122,7 @@ test.describe('@AE-22 Account API Crud', () => {
         expect(createResult.message).toMatch(/user created!/i);
       });
 
-      await test.step('Get the new account and verify its details', async () => {
+      await test.step('@AE-22 @API14 Get the new account and verify its details', async () => {
         const response = await request.get('/api/getUserDetailByEmail', {
           params: { email: account.email },
         });
@@ -138,7 +138,7 @@ test.describe('@AE-22 Account API Crud', () => {
         );
       });
 
-      await test.step('Update the account', async () => {
+      await test.step('@AE-22 @API13 Update the account', async () => {
         const response = await request.put('/api/updateAccount', {
           form: {
             ...account,
@@ -168,7 +168,7 @@ test.describe('@AE-22 Account API Crud', () => {
         );
       });
 
-      await test.step('Delete the account and verify it can no longer log in', async () => {
+      await test.step('@AE-22 @API12 Delete the account and verify it can no longer log in', async () => {
         const deleteResult = await accountsApi.deleteAccount(
           account.email,
           account.password,

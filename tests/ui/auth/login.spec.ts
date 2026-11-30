@@ -2,7 +2,7 @@ import { test, expect } from '../../../src/fixtures/testFixtures.js';
 import { assertNoInterstitialBlock, gotoAndVerify } from '../../../src/utils/navigation.js';
 
 test.describe('Authentication Flow @ui @auth', () => {
-  test('@AE-02 signs in with provisioned account credentials', async ({
+  test('@AE-02 @P0 @ValidLogin @UI signs in with provisioned account credentials', async ({
     page,
     homePage,
     loginPage,
@@ -18,7 +18,7 @@ test.describe('Authentication Flow @ui @auth', () => {
       page.getByText(new RegExp(`Logged in as ${provisionedAccount.name}`, 'i')),
     ).toBeVisible();
   });
-  test('@AE-03 @P0 @InvalidLogin @UIv @auth @negative shows error message for invalid login credentials', async ({
+  test('@AE-03 @P0 @InvalidLogin @UI @auth @negative shows error message for invalid login credentials', async ({
   page,
   homePage,
   loginPage,

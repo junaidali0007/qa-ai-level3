@@ -71,7 +71,7 @@ test.describe('@AE-24 @P1 @UI UI/API consistency', () => {
     );
   });
 
-  test('@P1 brand sidebar lists exactly the brands returned by brandsList API', async ({
+  test('@AE-24 @P1 @UI Brand sidebar lists exactly the brands returned by brandsList API', async ({
     page,
     productsApi,
   }) => {

@@ -5,7 +5,7 @@ import {
   gotoAndVerify,
 } from "../../../src/utils/navigation.js";
 
-test.describe("E2E flow of customer purchase journey @ui @catalog @checkout", () => {
+test.describe("E2E flow of customer purchase journey @UI @catalog @checkout", () => {
   test("logs in with provisioned account, adds product to cart, and reaches checkout", async ({
     page,
     homePage,

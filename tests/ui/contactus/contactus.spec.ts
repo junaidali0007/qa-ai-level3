@@ -3,7 +3,7 @@ import { assertNoInterstitialBlock, gotoAndVerify } from '../../../src/utils/nav
 
 
 test.describe('Contact Us', () => {
-    test('@AE-19 @P1 @ContactFormUpload @ui @contactussubmits the contact us form successfully', async ({ page, contactUsPage }) => {
+    test('@AE-19 @P1 @ContactFormUpload @UI @contactussubmits the contact us form successfully', async ({ page, contactUsPage }) => {
         await gotoAndVerify(page, '/contact_us');
         await assertNoInterstitialBlock(page);
         await contactUsPage.fillContactFormAndSubmit('Test User', 'test.user@example.com',

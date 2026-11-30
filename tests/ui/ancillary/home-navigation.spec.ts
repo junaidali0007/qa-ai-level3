@@ -5,7 +5,7 @@ import {
 } from "../../../src/utils/navigation.js";
 
 test.describe("Home & Ancillary Navigation @ui @ancillary @smoke", () => {
-  test("@smoke @P0 loads home page and verifies primary navigation links", async ({
+  test("@smoke loads home page and verifies primary navigation links", async ({
     page,
     homePage,
   }) => {
@@ -38,7 +38,7 @@ test.describe("Home & Ancillary Navigation @ui @ancillary @smoke", () => {
 });
 
 test.describe("Subscription from Home Page @ui", () => {
-  test("AE-20 @P2 @Subscription @ui @home subscribes to newsletter and verifies success message", async ({
+  test("AE-20 @P2 @Subscription @UI subscribes to newsletter and verifies success message", async ({
     page,
     homePage,
   }) => {

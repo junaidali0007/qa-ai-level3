@@ -1,7 +1,7 @@
 import { test, expect } from "../../src/fixtures/testFixtures.js";
 
 test.describe("Catalog API Contracts @api", () => {
-  test("@AE-06 @api lists products and validates schema fields", async ({
+  test("@AE-06 @P0 @API1 lists products and validates schema fields", async ({
     productsApi,
   }) => {
     const result = await productsApi.listProducts();
@@ -16,7 +16,7 @@ test.describe("Catalog API Contracts @api", () => {
     expect(firstProduct.price.trim().length).toBeGreaterThan(0);
   });
 
-  test("@AE-07 @api searches products by keyword and returns matching items", async ({
+  test("@AE-07 @P0 @SearchRelevance @API5 searches products by keyword and returns matching items", async ({
     productsApi,
   }) => {
     const query = "Top";
@@ -37,7 +37,7 @@ test.describe("Catalog API Contracts @api", () => {
   });
 
   //@AE-08 @api searches products without passing search_product parameter and expects 400 response code
-  test("@AE-08 @SearchEmpty @API searches products without passing search_product parameter and expects 400 response code", async ({
+  test("@AE-08 @P1 @SearchEmpty @API6 searches products without passing search_product parameter and expects 400 response code", async ({
     request,
   }) => {
     const response = await request.post("/api/searchProduct");
@@ -46,7 +46,7 @@ test.describe("Catalog API Contracts @api", () => {
     expect(body.responseCode).toBe(400);
   });
   //@AE-10 @api All brands
-  test("@AE-10 @api get all brands", async ({ productsApi }) => {
+  test("@AE-10 @P1 @API3 get all brands", async ({ productsApi }) => {
     const result = await productsApi.listBrands();
     expect(result.responseCode).toBe(200);
     expect(result.brands.length).toBeGreaterThan(0);
@@ -61,7 +61,7 @@ test.describe("Catalog API Contracts @api", () => {
 });
 
 test.describe("@AE-23 @P1 @APIMethodvalidation @API productsList unsupported methods @api", () => {
-  test("Returns responseCode 405 when POST is used on productsList", async ({
+  test("@AE-23 @API2 Returns responseCode 405 when POST is used on productsList", async ({
     productsApi,
   }) => {
     const result = await productsApi.postProductsList();
@@ -70,7 +70,7 @@ test.describe("@AE-23 @P1 @APIMethodvalidation @API productsList unsupported met
     expect(result.message).toMatch(/method is not supported/i);
   });
 
-  test("Returns responseCode 405 when PUT is used on productsList", async ({
+  test("@AE-23 @API4 Returns responseCode 405 when PUT is used on productsList", async ({
     productsApi,
   }) => {
     const result = await productsApi.putProductsList();
