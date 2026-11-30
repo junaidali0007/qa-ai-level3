@@ -97,6 +97,21 @@ export class ProductsApiClient {
       message: parsed.message ?? "",
     };
   }
+  async putProductsList(): Promise<{ responseCode: number; message: string }> {
+    const response = await fetch(`${this.baseUrl}/api/productsList`, {
+      method: "PUT",
+    });
+
+    const text = await response.text();
+    const parsed = ProductsListResponseSchema.parse(
+      this.parseJsonPayload(text),
+    );
+
+    return {
+      responseCode: parsed.responseCode,
+      message: parsed.message ?? "",
+    };
+  }
 
   async searchProducts(query: string): Promise<ProductsListResult> {
     const body = new URLSearchParams({ search_product: query });

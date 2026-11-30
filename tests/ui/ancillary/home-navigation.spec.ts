@@ -5,7 +5,7 @@ import {
 } from "../../../src/utils/navigation.js";
 
 test.describe("Home & Ancillary Navigation @ui @ancillary @smoke", () => {
-  test("AE-01 @smoke @P0 loads home page and verifies primary navigation links", async ({
+  test("@smoke @P0 loads home page and verifies primary navigation links", async ({
     page,
     homePage,
   }) => {
@@ -17,7 +17,7 @@ test.describe("Home & Ancillary Navigation @ui @ancillary @smoke", () => {
     await expect(homePage.signupLoginLink).toBeVisible();
   });
 
-  test("AE-02 @smoke navigates between Products, Cart, and Signup/Login views", async ({
+  test("@smoke navigates between Products, Cart, and Signup/Login views", async ({
     page,
     homePage,
   }) => {
@@ -38,7 +38,7 @@ test.describe("Home & Ancillary Navigation @ui @ancillary @smoke", () => {
 });
 
 test.describe("Subscription from Home Page @ui", () => {
-  test("AE-20 @ui @home subscribes to newsletter and verifies success message", async ({
+  test("AE-20 @P2 @Subscription @ui @home subscribes to newsletter and verifies success message", async ({
     page,
     homePage,
   }) => {
@@ -47,7 +47,7 @@ test.describe("Subscription from Home Page @ui", () => {
     await homePage.subscribeToNewsletter(uniqueEmail);
   });
 
-  test("AE-21 @ui @home add a recommended item to cart and verify product name and price in the cart", async ({
+  test("AE-21 @P2 @RecommendedItems @UI Add a recommended item to cart and verify product name and price in the cart", async ({
     page,
     homePage,
     cartPage,

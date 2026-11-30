@@ -1,8 +1,16 @@
 import { test, expect } from '../../../src/fixtures/testFixtures.js';
 import { assertNoInterstitialBlock, gotoAndVerify } from '../../../src/utils/navigation.js';
 
+function parsePrice(price: string): number {
+  const value = Number(price.replace(/[^\d.]/g, '').trim());
+  if (!Number.isFinite(value)) {
+    throw new Error(`Unparseable product price: ${JSON.stringify(price)}`);
+  }
+  return value;
+}
+
 test.describe('Product Catalog Search @ui @catalog', () => {
-  test('@AE-07 @ui @catalog searches catalog for matching products', async ({
+  test('@AE-07 @P0 @ProductCatalog @UI searches catalog for matching products', async ({
     page,
     homePage,
     productsPage,
@@ -18,7 +26,56 @@ test.describe('Product Catalog Search @ui @catalog', () => {
     await expect(page.getByRole('heading', { name: /searched products/i })).toBeVisible();
     await expect(page.locator('.productinfo p').first()).toBeVisible();
   });
-  test('@AE-08 @ui @catalog @negative displays zero product cards for unmatched search query', async ({
+
+  test('@AE-06 @P0 @ProductCatalog @UI renders products matching productsList API structure', async ({
+    page,
+    productsApi,
+    productsPage,
+  }) => {
+    const apiResult = await productsApi.listProducts();
+    expect(apiResult.responseCode).toBe(200);
+    expect(apiResult.products.length).toBeGreaterThan(0);
+
+    await gotoAndVerify(page, '/products');
+    await assertNoInterstitialBlock(page);
+    await expect(productsPage.allProductsHeading).toBeVisible();
+
+    const apiProductsById = new Map(
+      apiResult.products.map((product) => [product.id, product]),
+    );
+    const productCards = page.locator(
+      '.features_items .product-image-wrapper',
+    );
+    const cardCount = await productCards.count();
+    expect(cardCount).toBeGreaterThan(0);
+
+    for (let index = 0; index < cardCount; index += 1) {
+      const card = productCards.nth(index);
+      const productIdAttribute = await card
+        .locator('.add-to-cart[data-product-id]')
+        .first()
+        .getAttribute('data-product-id');
+      expect(productIdAttribute).not.toBeNull();
+
+      const productId = Number(productIdAttribute);
+      expect(Number.isInteger(productId)).toBe(true);
+      const apiProduct = apiProductsById.get(productId);
+      if (!apiProduct) {
+        throw new Error(
+          `Rendered catalog product ${productId} was not returned by productsList`,
+        );
+      }
+
+      const uiName = (await card.locator('.productinfo p').innerText()).trim();
+      expect(uiName).toBe(apiProduct.name.trim());
+
+      const uiPrice = (await card.locator('.productinfo h2').innerText()).trim();
+      const apiPrice = apiProduct.price.trim();
+      expect(parsePrice(uiPrice)).toBe(parsePrice(apiPrice));
+    }
+  });
+
+  test('@AE-08 @P1 @SearchInvalid @UI displays zero product cards for unmatched search query', async ({
     page,
     homePage,
     productsPage,
@@ -31,6 +88,7 @@ test.describe('Product Catalog Search @ui @catalog', () => {
     await expect(page.getByRole('heading', { name: /Searched Products/i })).toBeVisible();
     await expect(page.locator('.features_items .product-image-wrapper')).toHaveCount(0);
   });
+
   test('@AE-06 @ui @catalog verifies all products and a product detail page', async ({
     page,
     homePage,
@@ -43,7 +101,7 @@ test.describe('Product Catalog Search @ui @catalog', () => {
   });
 
   //@AE-09 @ui @catalog displays products for selected categories
-  test('@AE-09 @ui @catalog displays products for selected categories', async ({ page, homePage, productsPage }) => {
+  test('@AE-09 @P1 @CategoryFiltering @UI displays products for selected categories', async ({ page, homePage, productsPage }) => {
     await gotoAndVerify(page, '/');
     await homePage.openProducts();
     await assertNoInterstitialBlock(page);
@@ -51,14 +109,15 @@ test.describe('Product Catalog Search @ui @catalog', () => {
   });
 
   //@AE-10 @ui @catalog displays products for selected brands
-  test('@AE-10 @ui @catalog displays products for selected brands', async ({ page, homePage, productsPage }) => {
+  test('@AE-10 @P1 @BrandFiltering @UI displays products for selected brands', async ({ page, homePage, productsPage }) => {
     await gotoAndVerify(page, '/');
     await homePage.openProducts();
     await assertNoInterstitialBlock(page);
     await productsPage.verifyProductsForSelectedBrands();
   });
+  
   //@AE-11 @ui @catalog add multiple products to cart and verify both products are in the cart
-  test('@AE-11 @ui @catalog add multiple products to cart and verify both products are in the cart',
+  test('@AE-11 @P0 @CartMultipleItems @UI add multiple products to cart and verify both products are in the cart',
     async ({ page, homePage, productsPage, cartPage }) => {
       await gotoAndVerify(page, '/');
       await homePage.openProducts();
@@ -68,11 +127,10 @@ test.describe('Product Catalog Search @ui @catalog', () => {
       await homePage.openCart();
       expect(await cartPage.rowCount()).toBe(2);
     });
-  //@AE-12 @ui @catallog click on first product using view product link, increase quantity on product_detail page, add to cart and verify the product quantity in the cart
 
 });
 
-test('@AE-14 Search product, Add to Cart, verify products in cart, login and verify products should remain in cart @ui @catalog'
+test('@AE-14 @P0 @CartPersistOnLogin @UI Search product, Add to Cart, verify products in cart, login and verify products should remain in cart @ui @catalog'
   , async ({ page, homePage, productsPage, loginPage, provisionedAccount }) => {
     await test.step('Navigate to products page', async () => {
       await gotoAndVerify(page, '/');
@@ -103,4 +161,3 @@ test('@AE-14 Search product, Add to Cart, verify products in cart, login and ver
     });
 
   });
-

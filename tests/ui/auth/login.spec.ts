@@ -18,7 +18,7 @@ test.describe('Authentication Flow @ui @auth', () => {
       page.getByText(new RegExp(`Logged in as ${provisionedAccount.name}`, 'i')),
     ).toBeVisible();
   });
-  test('AE-02 @ui @auth @negative shows error message for invalid login credentials', async ({
+  test('@AE-03 @P0 @InvalidLogin @UIv @auth @negative shows error message for invalid login credentials', async ({
   page,
   homePage,
   loginPage,
@@ -32,7 +32,7 @@ test.describe('Authentication Flow @ui @auth', () => {
   await expect(page).toHaveURL(/\/login/i);
 });
 
-test('@AE-04 @ui @auth @negative prevents signup when email already exists', async ({
+test('@AE-04 @P1 @DuplicateRegistration @UI @auth @negative prevents signup when email already exists', async ({
   page,
   homePage,
   loginPage,
@@ -46,7 +46,52 @@ test('@AE-04 @ui @auth @negative prevents signup when email already exists', asy
   await expect(page.getByText(/Email Address already exist!/i)).toBeVisible();
 });
 
-  test('@AE-02 @ui @auth signs out the provisioned account', async ({
+test('@AE-01 @P0 @Account registration @UI signs up a new user from the Signup / Login page', async ({
+  page,
+  homePage,
+  loginPage,
+  accountsApi,
+}) => {
+  const uniqueSuffix = `${Date.now()}_${Math.floor(Math.random() * 10000)}`;
+  const name = `UI Signup ${uniqueSuffix}`;
+  const email = `ui.signup.${uniqueSuffix}@example.com`;
+  const password = `Pass!${uniqueSuffix}`;
+  let accountCreated = false;
+
+  try {
+    await gotoAndVerify(page, '/');
+    await homePage.openSignupLogin();
+    await loginPage.startSignup(name, email);
+
+    await expect(page.getByText(/enter account information/i)).toBeVisible();
+    await loginPage.completeSignup({
+      password,
+      firstName: 'UI',
+      lastName: 'Signup',
+      company: 'QA Capstone',
+      address: '123 Test Automation Lane',
+      country: 'Canada',
+      state: 'Ontario',
+      city: 'Toronto',
+      zipcode: 'M5V2T6',
+      mobileNumber: '4165550199',
+    });
+
+    await expect(page.getByText(/account created!/i)).toBeVisible();
+    accountCreated = true;
+    await page.getByRole('link', { name: /continue/i }).click();
+    await expect(
+      page.getByText(new RegExp(`Logged in as ${name}`, 'i')),
+    ).toBeVisible();
+  } finally {
+    if (accountCreated) {
+      const deleteResult = await accountsApi.deleteAccount(email, password);
+      expect(deleteResult.responseCode).toBe(200);
+    }
+  }
+});
+
+  test('@AE-02 @P0 @login/logout @UI @auth signs out the provisioned account', async ({
     page,
     homePage,
     loginPage,
@@ -63,4 +108,5 @@ test('@AE-04 @ui @auth @negative prevents signup when email already exists', asy
     await page.getByRole('link', { name: /logout/i }).click();
     await expect(page).toHaveURL(/\/login/i);
   });
+
 });

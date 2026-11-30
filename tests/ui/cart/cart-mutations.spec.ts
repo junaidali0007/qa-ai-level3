@@ -6,7 +6,7 @@ import {
 } from "../../../src/utils/navigation.js";
 
 test.describe("Cart Item Add & Remove @ui @cart", () => {
-  test("@AE-13 @UI @cart adds a product to cart and removes it", async ({
+  test("@AE-13 @P0 @RemoveFromCart @UI Adds a product to cart and removes it", async ({
     page,
     homePage,
     productsPage,
@@ -29,9 +29,11 @@ test.describe("Cart Item Add & Remove @ui @cart", () => {
     await cartPage.removeItemAt(0);
     await expect.poll(async () => cartPage.rowCount()).toBe(initialCount - 1);
   });
+
 });
+
 test.describe("Subscription from Cart Page @ui", () => {
-  test("@ui @home @smoke subscribes to newsletter and verifies success message", async ({
+  test("@AE-20 @P2 @Subscriptions @UI @CartPage subscribes to newsletter and verifies success message", async ({
     page,
     homePage,
   }) => {
@@ -43,3 +45,4 @@ test.describe("Subscription from Cart Page @ui", () => {
     await homePage.subscribeToNewsletter(uniqueEmail);
   });
 });
+

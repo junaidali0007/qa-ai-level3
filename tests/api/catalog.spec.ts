@@ -36,17 +36,8 @@ test.describe("Catalog API Contracts @api", () => {
     expect(hasMatchingNameOrCategory).toBe(true);
   });
 
-  test("@AE-23 @api returns responseCode 405 when POST is used on productsList", async ({
-    productsApi,
-  }) => {
-    const result = await productsApi.postProductsList();
-
-    expect(result.responseCode).toBe(405);
-    expect(result.message).toMatch(/method is not supported/i);
-  });
-
   //@AE-08 @api searches products without passing search_product parameter and expects 400 response code
-  test("@AE-08 @api searches products without passing search_product parameter and expects 400 response code", async ({
+  test("@AE-08 @SearchEmpty @API searches products without passing search_product parameter and expects 400 response code", async ({
     request,
   }) => {
     const response = await request.post("/api/searchProduct");
@@ -67,4 +58,24 @@ test.describe("Catalog API Contracts @api", () => {
     );
   });
   
+});
+
+test.describe("@AE-23 @P1 @APIMethodvalidation @API productsList unsupported methods @api", () => {
+  test("Returns responseCode 405 when POST is used on productsList", async ({
+    productsApi,
+  }) => {
+    const result = await productsApi.postProductsList();
+
+    expect(result.responseCode).toBe(405);
+    expect(result.message).toMatch(/method is not supported/i);
+  });
+
+  test("Returns responseCode 405 when PUT is used on productsList", async ({
+    productsApi,
+  }) => {
+    const result = await productsApi.putProductsList();
+
+    expect(result.responseCode).toBe(405);
+    expect(result.message).toMatch(/method is not supported/i);
+  });
 });

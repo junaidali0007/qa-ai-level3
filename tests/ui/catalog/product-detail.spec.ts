@@ -4,7 +4,7 @@ import { ProductsPage } from "../../../src/pages/ProductsPage.js";
 
 test.describe("Product Detail page @ui @catalog", () => {
   test(
-    "@AE-12 @ui @catalog open first product details, increase quantity, add to cart and verify cart quantity and total",
+    "@AE-12 @P0 @Quantity Calculation @UI open first product details, increase quantity, add to cart and verify cart quantity and total",
     async ({ page }) => {
       await gotoAndVerify(page, "/products");
       await assertNoInterstitialBlock(page);
@@ -13,11 +13,11 @@ test.describe("Product Detail page @ui @catalog", () => {
       const productDetailsPage = await productsPage.openFirstProductDetails();
 
       await productDetailsPage.verifyProductDetails();
-      await productDetailsPage.addProductToCartAndVerify("1", 3);
+      await productDetailsPage.addProductToCartAndVerify("1", 4);
     },
   );
 
-  test("@AE-18 @ui @catalog submit product review and verify success message", async ({
+  test("@AE-18 @P1 @productReview @ui @catalog submit product review and verify success message", async ({
     page,
   }) => {
     await gotoAndVerify(page, "/products");

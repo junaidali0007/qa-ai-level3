@@ -26,7 +26,7 @@ function brandFromHref(href: string): string {
   return decodeURIComponent(href.split('/brand_products/')[1] ?? '').trim();
 }
 
-test.describe('@AE-24 UI / API consistency @integration @ui @api', () => {
+test.describe('@AE-24 @P1 @UI UI/API consistency', () => {
   test('@P1 product details page agrees with productsList API', async ({
     page,
     productsApi,
