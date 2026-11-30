@@ -66,7 +66,13 @@ test.describe('Product Catalog Search @UI @catalog', () => {
         );
       }
 
-      const uiName = (await card.locator('.productinfo p').innerText()).trim();
+      const uiName = await card.locator('.productinfo p').evaluate((element) =>
+        Array.from(element.childNodes)
+          .filter((child) => child.nodeType === Node.TEXT_NODE)
+          .map((child) => child.textContent ?? '')
+          .join('')
+          .trim(),
+      );
       expect(uiName).toBe(apiProduct.name.trim());
 
       const uiPrice = (await card.locator('.productinfo h2').innerText()).trim();
