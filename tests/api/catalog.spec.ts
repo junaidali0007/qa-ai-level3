@@ -55,7 +55,7 @@ test.describe("Catalog API Contracts @api", () => {
     expect(body.responseCode).toBe(400);
   });
   //@AE-10 @api All brands
-  test("@AE-10 @AE-24 @api get all brands", async ({ productsApi }) => {
+  test("@AE-10 @api get all brands", async ({ productsApi }) => {
     const result = await productsApi.listBrands();
     expect(result.responseCode).toBe(200);
     expect(result.brands.length).toBeGreaterThan(0);

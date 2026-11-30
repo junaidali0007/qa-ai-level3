@@ -165,6 +165,55 @@ Once the model was corrected, the analyzer returned a schema-valid, evidence-gro
 - *Reviewer:* Junaid
 - *Decision:* Accepted — classification correct on both paths; severity divergence and title confound recorded as limitations.
 - *Date (PKT / UTC):* 2026-11-30
+---
+### Entry 5 — `2026-11-30` | `AE-24` UI/API consistency — AI-authored oracle rejected on evidence
+
+- **Run Context:** Local run of `tests/integration/ui-api-consistency.spec.ts` (`@AE-24`), first execution after the test was drafted with AI assistance.
+- **Execution Mode:** n/a — this entry reviews an AI-authored *test*, not an AI RCA classification.
+- **Provider / Model:** n/a (code-generation assistance, not the RCA pipeline)
+- **Target / Failure Summary:** The brand-consistency assertion failed on first run with a 26-line diff against `/api/brandsList`.
+
+#### AI Output Under Review
+
+The AI-drafted assertion compared the brand list returned by the API against the brand links rendered in the products sidebar:
+
+```ts
+const apiBrandNames = brands.map((b) => b.brand.trim()).sort();
+const uiBrandNames = [...uiBrands].sort();
+expect(uiBrandNames).toEqual(apiBrandNames);
+```
+
+It was accompanied by the claim that a failure here "means the UI and API disagree on the catalogue, not that a selector drifted".
+
+#### Critical Review, Challenges & Corrections
+
+- **Agreement / Discrepancy: AI OUTPUT REJECTED.** Both the assertion and the stated interpretation of its failure were wrong. The diff reported 34 entries expected against 8 received, with **no brand missing from either side**: `/api/brandsList` returns multiple rows per brand name (Polo ×6, Biba ×5, H&M ×5, Madame ×5, Babyhug ×4, Allen Solly Junior ×3, Kookie Kids ×3, Mast & Harbour ×3 — 34 rows across 8 distinct names), while the sidebar renders each name once. The sets of distinct names agreed perfectly.
+
+- **Nature of the error:** the assertion committed a category error. It compared *API row count* against *UI link count*, two different quantities that were never intended to match. The failure was therefore not evidence of a UI/API disagreement at all, and the accompanying prose would have led a reader to precisely the wrong conclusion.
+
+- **Correction applied:** the oracle was restated as set equality over distinct names:
+
+```ts
+const apiBrandNames = [...new Set(brands.map((b) => b.brand.trim()))].sort();
+const uiBrandNames = [...new Set(uiBrands)].sort();
+```
+
+- **Explicitly NOT done:** the assertion was not downgraded to a subset check, not wrapped in a try/catch, and not relaxed to a count comparison. Deduplication corrects *what is being compared*; it does not weaken the check. The corrected oracle still fails if the UI hides a brand the API knows, or shows one the API does not — which is the actual AE-24 requirement. Per `skills/review.md`, weakening an assertion in order to obtain a green run is grounds for rejection.
+
+- **Guardrail observation:** this is a case where AI-generated test code carried a plausible-looking but incorrect oracle alongside confident prose about what its failure would mean. Had the test been accepted on code review alone, a future genuine UI/API divergence would have been indistinguishable from this pre-existing noise. Executable verification, not inspection, is what caught it — which is why `docs/ai-policy.md` requires AI-generated code to pass "executable test verification before acceptance".
+
+- **External-site observation recorded:** the duplicate-row behaviour of `/api/brandsList` is undocumented by the third-party site. It is recorded in `docs/test-strategy.md` as a dated observation and is **not** claimed as a product defect.
+
+- **Provenance note:** the row and name counts above are derived from the Playwright assertion diff produced by the failing run, not from a separate direct call to the API.
+
+#### Human Sign-Off
+
+- **Reviewer:** Junaid
+- **Decision:** AI-authored oracle rejected; corrected oracle adopted and verified.
+- **Date (PKT / UTC):** 2026-11-30
+
+---
+
 ## Additional Entry Template (Copy for Next Finding)
 
 ### Entry `<N>` — `<YYYY-MM-DD>` | `<Test ID or Run / PR Reference>`

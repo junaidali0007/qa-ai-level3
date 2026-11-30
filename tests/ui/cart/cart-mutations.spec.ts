@@ -31,7 +31,7 @@ test.describe("Cart Item Add & Remove @ui @cart", () => {
   });
 });
 test.describe("Subscription from Cart Page @ui", () => {
-  test("AE-20 @ui @home @smoke subscribes to newsletter and verifies success message", async ({
+  test("@ui @home @smoke subscribes to newsletter and verifies success message", async ({
     page,
     homePage,
   }) => {
