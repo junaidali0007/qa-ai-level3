@@ -30,11 +30,13 @@ Before signing off on AI-assisted RCA outputs, verify:
 
 #### AI RCA Output Summary
 
-- **Category:** `<e.g., locator_timeout | assertion_mismatch | auth_or_session | network_or_environment | anti_bot_interstitial | unknown>`
-- **Severity:** `<critical | high | medium | low>`
-- **Confidence:** `<high | medium | low>`
-- **Summary:** `<Concise summary from report.md / report.json>`
-- **Recommended Action:** `<Proposed fix or investigation step>`
+- **Category:** n/a — no model output was produced. The `gemini-2.5-flash` call returned HTTP 404, so `classifyWithGemini` returned `null` and the finding was produced by `classifyDeterministically()` instead.
+- **Severity:** n/a (see above)
+- **Confidence:** n/a (see above)
+- **Summary:** No AI summary exists for this run. The deterministic fallback produced the finding, with `fallbackReason: ai_http_error`.
+- **Recommended Action:** n/a — the deterministic rule's recommended action applied.
+- **Note on evidence:** the `report.json` from this run was not preserved. `artifacts/rca/` is gitignored and the file was overwritten by subsequent runs, so the exact deterministic category and confidence cannot now be quoted. Recorded as a gap in evidence retention; corrected from Entry 3 onward by copying each report into `docs/evidence/`.
+
 
 #### Critical Review, Challenges & Corrections
 
@@ -82,9 +84,8 @@ Once the model was corrected, the analyzer returned a schema-valid, evidence-gro
 
 #### Human Sign-Off
 
-- **Reviewer:** Junaid
-- **Decision:** `<Approved | Approved with Adjustments | Rejected / Needs Re-run>`
-- **Date (PKT / UTC):** `<YYYY-MM-DD>`
+- **Decision:** `Approved with Adjustments` — the model fix was approved and merged (PR #6, `8bc454b`). Adjustment: the provider's own suggested replacement `gemini-3.8-flash` was **not** adopted, because it returned HTTP 503 on every attempt; `gemini-flash-lite-latest` was substituted after verification.
+- **Date (PKT / UTC):** `2026-11-27`
 
 ---
 ### Entry 3 — `2026-11-28` | `fi-01-script-fault` (FI-01 controlled script fault)
