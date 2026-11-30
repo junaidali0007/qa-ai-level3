@@ -128,6 +128,43 @@ Once the model was corrected, the analyzer returned a schema-valid, evidence-gro
 - **Date (PKT / UTC):** 2026-11-28
 
 ---
+### Entry 4 — 2026-11-30 | fi-02-network-fault (FI-02 controlled network fault)
+
+- *Run Context:* Local run on branch fi-02-network-fault, cut from main @ 5f4a44c. New test tests/ui/catalog/fi-02-network-fault.spec.ts.
+- *Injected Fault:* commit 482b923bf19a003c91bd1866f2edbb213f38c7ea added a test that calls page.route('**/products', route => route.abort('connectionfailed')) and then navigates to /products. Playwright reported page.goto: net::ERR_CONNECTION_FAILED.
+- *Scope of injection:* page.route() intercepts only within this test's own browser context. No request to the live site was blocked outside it, no additional load was generated, and no anti-bot control was touched or bypassed. The failure is test-controlled by construction.
+- *Repair:* none required. Nothing was broken — the fault is the test. The branch is pushed for auditability and never merged.
+
+#### AI RCA Output Summary (run 1, key present)
+
+- *Category:* ENVIRONMENT_OR_NETWORK  *Severity:* LOW  *Confidence:* 0.95  *Source:* ai-assisted
+- *Summary:* "The test experienced a network connection failure (net::ERR_CONNECTION_FAILED) while navigating to the target URL during a controlled network fault injection test."
+- *Recommended Action:* "Verify that the network routing rule or interception setup for the fault injection test is correctly aborting the intended request without causing unexpected unhandled connection failures."
+
+#### Deterministic RCA Output (run 2, key commented out, same bundle)
+
+- *Category:* ENVIRONMENT_OR_NETWORK  *Severity:* HIGH  *Confidence:* 0.78  *Source:* deterministic  *Fallback:* missing_api_key
+- *Summary:* "Network or upstream availability error detected in failure logs before assertion completion."
+
+#### Critical Review, Challenges & Corrections
+
+- *Agreement / Discrepancy: ACCEPTED on category.* Both paths independently returned ENVIRONMENT_OR_NETWORK, which is the correct classification for a test-controlled network fault. rca:collect was run once and rca:analyze twice, so the bundle was identical and the only variable was the presence of AI_API_KEY.
+
+- *Confound — the test title leaked intent.* The AI's summary states the failure occurred "during a controlled network fault injection test". It could only know that from testTitle, which contains "FI-02 controlled network fault". The classifier was therefore partly told the answer rather than deducing it from the error signature alone. In a real incident a failing test would not announce that it was a deliberate injection, so this is a weaker demonstration than it first appears, and weaker than FI-01's miss was strong. Recorded rather than concealed. Mitigation for future injections: use a neutral test title.
+
+- *Severity divergence.* The AI returned LOW, the deterministic rule HIGH. The deterministic rule hardcodes HIGH for every ENVIRONMENT_OR_NETWORK finding. On this evidence the AI's LOW is the better judgement, since a self-inflicted interception is not a production availability incident — but a hardcoded severity cannot express that distinction. Recorded as a known limitation of the deterministic rule; not changed, because tuning it to match one sample would be overfitting.
+
+- *Confidence trend across injections.* 0.85 (FI-01, wrong), 0.95 (FI-02, right). The model reports high confidence regardless of whether the evidence can discriminate between hypotheses. Here 0.95 is defensible because net::ERR_CONNECTION_FAILED is unambiguous; in FI-01 it was not. This reinforces the calibration finding in Entry 3: confidence appears to track the model's fluency rather than evidence quality.
+
+- *No product defect claimed.* The failure was engineered by the engineer. automationexercise.com behaved correctly and was never the subject of the fault.
+
+- *RCA accuracy on this injection: 1 / 1.* Cumulative across both injections: *1 / 2*.
+
+#### Human Sign-Off
+
+- *Reviewer:* Junaid
+- *Decision:* Accepted — classification correct on both paths; severity divergence and title confound recorded as limitations.
+- *Date (PKT / UTC):* 2026-11-30
 ## Additional Entry Template (Copy for Next Finding)
 
 ### Entry `<N>` — `<YYYY-MM-DD>` | `<Test ID or Run / PR Reference>`
