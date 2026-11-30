@@ -33,7 +33,7 @@ jobs:
       - name: Run TypeScript typecheck
         run: npm run typecheck
 
-      - name: Run Playwright suite (two worker)
+      - name: Run Playwright suite
         env:
           CI: true
           BASE_URL: ${{ vars.BASE_URL || 'https://automationexercise.com' }}
