@@ -1,0 +1,39 @@
+ ✘  1 …lt @fault-injection › products page fails to load when its document request is blocked (6.4s)
+
+
+  1) [chromium] › tests\ui\catalog\fi-02-network-fault.spec.ts:19:3 › FI-02 controlled network fault @fault-injection › products page fails to load when its document request is blocked 
+
+    Error: page.goto: net::ERR_CONNECTION_FAILED at https://automationexercise.com/products
+    Call log:
+      - navigating to "https://automationexercise.com/products", waiting until "domcontentloaded"
+
+
+      25 |
+      26 |     // Deliberately fails here - the abort surfaces net::ERR_CONNECTION_FAILED.
+    > 27 |     await page.goto('/products', { waitUntil: 'domcontentloaded' });
+         |                ^
+      28 |
+      29 |     // Never reached; present so the intended oracle is explicit in the evidence.
+      30 |     await expect(page.getByRole('heading', { name: /all products/i })).toBeVisible();
+        at C:\Users\HP\VisualStudioCodeProjects\qa-ai-level3\tests\ui\catalog\fi-02-network-fault.spec.ts:27:16
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\ui-catalog-fi-02-network-f-9ff80-document-request-is-blocked-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: video (video/webm) ──────────────────────────────────────────────────────────────
+    test-results\ui-catalog-fi-02-network-f-9ff80-document-request-is-blocked-chromium\video.webm
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\ui-catalog-fi-02-network-f-9ff80-document-request-is-blocked-chromium\error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\ui-catalog-fi-02-network-f-9ff80-document-request-is-blocked-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\ui-catalog-fi-02-network-f-9ff80-document-request-is-blocked-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  1 failed
+    [chromium] › tests\ui\catalog\fi-02-network-fault.spec.ts:19:3 › FI-02 controlled network fault @fault-injection › products page fails to load when its document request is blocked 

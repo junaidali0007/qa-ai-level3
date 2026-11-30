@@ -1,0 +1,26 @@
+{
+  "generatedAt": "2026-11-30T06:44:03.237Z",
+  "mode": "ai-assisted",
+  "provider": "gemini",
+  "model": "gemini-flash-lite-latest",
+  "hasAiKey": true,
+  "findings": [
+    {
+      "failureId": "FAIL-1",
+      "title": "ui-catalog-fi-02-network-f-9ff80-document-request-is-blocked-chromium",
+      "category": "ENVIRONMENT_OR_NETWORK",
+      "severity": "LOW",
+      "confidence": 0.95,
+      "source": "ai-assisted",
+      "fallbackReason": "none",
+      "summary": "The test experienced a network connection failure (net::ERR_CONNECTION_FAILED) while navigating to the target URL during a controlled network fault injection test.",
+      "evidence": [
+        "test-results/ui-catalog-fi-02-network-f-9ff80-document-request-is-blocked-chromium/error-context.md",
+        "test-results/ui-catalog-fi-02-network-f-9ff80-document-request-is-blocked-chromium/test-failed-1.png",
+        "test-results/ui-catalog-fi-02-network-f-9ff80-document-request-is-blocked-chromium/trace.zip",
+        "test-results/ui-catalog-fi-02-network-f-9ff80-document-request-is-blocked-chromium/video.webm"
+      ],
+      "recommendedAction": "Verify that the network routing rule or interception setup for the fault injection test is correctly aborting the intended request without causing unexpected unhandled connection failures."
+    }
+  ]
+}
