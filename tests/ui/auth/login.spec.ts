@@ -1,7 +1,7 @@
 import { test, expect } from '../../../src/fixtures/testFixtures.js';
 import { assertNoInterstitialBlock, gotoAndVerify } from '../../../src/utils/navigation.js';
 
-test.describe('Authentication Flow @ui @auth', () => {
+test.describe('Authentication Flow @UI @auth', () => {
   test('@AE-02 @P0 @ValidLogin @UI signs in with provisioned account credentials', async ({
     page,
     homePage,

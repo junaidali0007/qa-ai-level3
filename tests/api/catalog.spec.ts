@@ -1,6 +1,6 @@
 import { test, expect } from "../../src/fixtures/testFixtures.js";
 
-test.describe("Catalog API Contracts @api", () => {
+test.describe("Catalog API Contracts @API", () => {
   test("@AE-06 @P0 @API1 lists products and validates schema fields", async ({
     productsApi,
   }) => {
@@ -60,7 +60,7 @@ test.describe("Catalog API Contracts @api", () => {
   
 });
 
-test.describe("@AE-23 @P1 @APIMethodvalidation @API productsList unsupported methods @api", () => {
+test.describe("@AE-23 @P1 @APIMethodvalidation @API productsList unsupported methods @API", () => {
   test("@AE-23 @API2 Returns responseCode 405 when POST is used on productsList", async ({
     productsApi,
   }) => {

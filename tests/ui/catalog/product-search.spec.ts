@@ -9,7 +9,7 @@ function parsePrice(price: string): number {
   return value;
 }
 
-test.describe('Product Catalog Search @ui @catalog', () => {
+test.describe('Product Catalog Search @UI @catalog', () => {
   test('@AE-07 @P0 @ProductCatalog @UI searches catalog for matching products', async ({
     page,
     homePage,

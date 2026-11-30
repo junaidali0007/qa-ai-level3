@@ -2,7 +2,7 @@ import { expect, test } from "../../../src/fixtures/testFixtures.js";
 import { assertNoInterstitialBlock, gotoAndVerify } from "../../../src/utils/navigation.js";
 import { ProductsPage } from "../../../src/pages/ProductsPage.js";
 
-test.describe("Product Detail page @ui @catalog", () => {
+test.describe("Product Detail page @UI @catalog", () => {
   test(
     "@AE-12 @P0 @QuantityCalculation @UI open first product details, increase quantity, add to cart and verify cart quantity and total",
     async ({ page }) => {

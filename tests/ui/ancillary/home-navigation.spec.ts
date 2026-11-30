@@ -4,7 +4,7 @@ import {
   gotoAndVerify,
 } from "../../../src/utils/navigation.js";
 
-test.describe("Home & Ancillary Navigation @ui @ancillary @smoke", () => {
+test.describe("Home & Ancillary Navigation @UI @ancillary @smoke", () => {
   test("@smoke loads home page and verifies primary navigation links", async ({
     page,
     homePage,
@@ -37,7 +37,7 @@ test.describe("Home & Ancillary Navigation @ui @ancillary @smoke", () => {
   });
 });
 
-test.describe("Subscription from Home Page @ui", () => {
+test.describe("Subscription from Home Page @UI", () => {
   test("AE-20 @P2 @Subscription @UI subscribes to newsletter and verifies success message", async ({
     page,
     homePage,

@@ -1,6 +1,6 @@
 import { test, expect } from '../../src/fixtures/testFixtures.js';
 
-test.describe('Accounts & Auth API Contracts @api', () => {
+test.describe('Accounts & Auth API Contracts @API', () => {
   test('@AE-05 @P1 @LoginAPIValidation @API verifies provisioned account credentials via verifyLogin', async ({
     accountsApi,
     provisionedAccount,

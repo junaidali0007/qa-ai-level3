@@ -5,7 +5,7 @@ import {
   gotoAndVerify,
 } from "../../../src/utils/navigation.js";
 
-test.describe("Cart Item Add & Remove @ui @cart", () => {
+test.describe("Cart Item Add & Remove @UI @cart", () => {
   test("@AE-13 @P0 @RemoveFromCart @UI Adds a product to cart and removes it", async ({
     page,
     homePage,
@@ -32,7 +32,7 @@ test.describe("Cart Item Add & Remove @ui @cart", () => {
 
 });
 
-test.describe("Subscription from Cart Page @ui", () => {
+test.describe("Subscription from Cart Page @UI", () => {
   test("@AE-20 @P2 @Subscriptions @UI @CartPage subscribes to newsletter and verifies success message", async ({
     page,
     homePage,
