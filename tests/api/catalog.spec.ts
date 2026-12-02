@@ -70,12 +70,14 @@ test.describe("@AE-23 @P1 @APIMethodvalidation @API productsList unsupported met
     expect(result.message).toMatch(/method is not supported/i);
   });
 
-  test("@AE-23 @API4 Returns responseCode 405 when PUT is used on productsList", async ({
+  test("@AE-23 @API4 Returns responseCode 405 when PUT is used on brandsList", async ({
     productsApi,
   }) => {
-    const result = await productsApi.putProductsList();
+    const result = await productsApi.putBrandsList();
 
     expect(result.responseCode).toBe(405);
     expect(result.message).toMatch(/method is not supported/i);
   });
+
+  
 });
