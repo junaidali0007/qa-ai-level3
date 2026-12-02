@@ -106,7 +106,7 @@ test.describe('Product Catalog Search @UI @catalog', () => {
     await productsPage.verifyAllProductsAndProductDetailPage();
   });
 
-  //@AE-09 @ui @catalog displays products for selected categories
+  //Displays products for selected categories
   test('@AE-09 @P1 @CategoryFiltering @UI displays products for selected categories', async ({ page, homePage, productsPage }) => {
     await gotoAndVerify(page, '/');
     await homePage.openProducts();
@@ -114,7 +114,7 @@ test.describe('Product Catalog Search @UI @catalog', () => {
     await productsPage.verifyProductsForSelectedCategories();
   });
 
-  //@AE-10 @ui @catalog displays products for selected brands
+  //Displays products for selected brands
   test('@AE-10 @P1 @BrandFiltering @UI displays products for selected brands', async ({ page, homePage, productsPage }) => {
     await gotoAndVerify(page, '/');
     await homePage.openProducts();
@@ -122,7 +122,7 @@ test.describe('Product Catalog Search @UI @catalog', () => {
     await productsPage.verifyProductsForSelectedBrands();
   });
 
-  //@AE-11 @ui @catalog add multiple products to cart and verify both products are in the cart
+  //Add multiple products to cart and verify both products are in the cart
   test('@AE-11 @P0 @CartMultipleItems @UI add multiple products to cart and verify both products are in the cart',
     async ({ page, homePage, productsPage, cartPage }) => {
       await gotoAndVerify(page, '/');
@@ -136,7 +136,7 @@ test.describe('Product Catalog Search @UI @catalog', () => {
 
 });
 
-test('@AE-14 @P0 @CartPersistOnLogin @UI Search product, Add to Cart, verify products in cart, login and verify products should remain in cart @ui @catalog'
+test('@AE-14 @P0 @CartPersistOnLogin @UI Search product, Add to Cart, verify products in cart, login and verify products should remain in cart'
   , async ({ page, homePage, productsPage, loginPage, provisionedAccount }) => {
     await test.step('Navigate to products page', async () => {
       await gotoAndVerify(page, '/');

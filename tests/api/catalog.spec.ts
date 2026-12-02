@@ -36,7 +36,7 @@ test.describe("Catalog API Contracts @API", () => {
     expect(hasMatchingNameOrCategory).toBe(true);
   });
 
-  //@AE-08 @api searches products without passing search_product parameter and expects 400 response code
+  //Searches products without passing search_product parameter and expects 400 response code
   test("@AE-08 @P1 @SearchEmpty @API6 searches products without passing search_product parameter and expects 400 response code", async ({
     request,
   }) => {
@@ -45,7 +45,7 @@ test.describe("Catalog API Contracts @API", () => {
     const body = await response.json();
     expect(body.responseCode).toBe(400);
   });
-  //@AE-10 @api All brands
+  //All brands
   test("@AE-10 @P1 @API3 get all brands", async ({ productsApi }) => {
     const result = await productsApi.listBrands();
     expect(result.responseCode).toBe(200);
