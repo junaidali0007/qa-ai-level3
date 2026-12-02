@@ -2,7 +2,8 @@
 
 | ID | Risk | Feature / Goal | Layer | Source Ref | Test Data | Expected Outcome | Evidence Path | Status |
 | :--- | :---: | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| AE-01 | P0 | Account registration | UI/API | TC 1 | Unique user fixture | User created & logged in; account deleted in teardown | `tests/ui/auth/` | Planned |
+| AE-01 | P0 | Account registration | UI/API | TC 1 | Unique user fixture | User created & logged in; account deleted in teardown | `tests/api/auth.spec.ts :: @AE-01` | Planned |
+|       |    |                      |        |      |                     |                                                       |                                    |         |
 | AE-02 | P0 | Valid login/logout | UI | TC 2, 4 | Freshly registered user | Authenticates & terminates session cleanly | `tests/ui/auth/` | Planned |
 | AE-03 | P0 | Invalid login | UI/API | TC 3; API 10 | Non-existent credentials | Error shown in UI / API rejects invalid login | `tests/ui/auth/` | Planned |
 | AE-04 | P1 | Duplicate registration | UI | TC 5 | Existing user email | Rejects signup with duplicate email warning | `tests/ui/auth/` | Planned |

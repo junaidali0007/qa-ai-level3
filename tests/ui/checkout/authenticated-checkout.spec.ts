@@ -6,7 +6,7 @@ import {
 } from "../../../src/utils/navigation.js";
 
 test.describe("E2E flow of customer purchase journey @UI @catalog @checkout", () => {
-  test("logs in with provisioned account, adds product to cart, and reaches checkout", async ({
+  test("@AE-16 @AE-17 @P0 @P1 @AddressConsistency @UI logs in with provisioned account, adds product to cart, and reaches checkout", async ({
     page,
     homePage,
     loginPage,
@@ -46,7 +46,7 @@ test.describe("E2E flow of customer purchase journey @UI @catalog @checkout", ()
       expect(await cartPage.rowCount()).toBeGreaterThan(0);
     });
 
-    await test.step("@AE-16 @P0 @AddressConsistency @UI Proceed to checkout, verify address details, and place order", async () => {
+    await test.step("Proceed to checkout, verify address details, and place order", async () => {
       await cartPage.proceedToCheckout();
       await assertNoInterstitialBlock(page);
 
@@ -82,7 +82,7 @@ test.describe("E2E flow of customer purchase journey @UI @catalog @checkout", ()
       await assertNoInterstitialBlock(page);
     });
 
-    await test.step("@AE-17 @P1 @InvoiceDownload @UI Verify order confirmation and download invoice", async () => {
+    await test.step("Verify order confirmation and download invoice", async () => {
       await paymentDonePage.verifyOrderPlaced();
 
       const invoiceDownload = await paymentDonePage.downloadInvoice();

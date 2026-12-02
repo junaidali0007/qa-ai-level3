@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+const MAX_QUEUE_FULL_API_ATTEMPTS = 3;
+const QUEUE_FULL_API_RETRY_DELAY_MS = 3_000;
+const QUEUE_FULL_PAGE_PATTERN =
+  /this website is under heavy load\s*\(queue full\)/i;
+
 const ProductCategorySchema = z
   .object({
     usertype: z
@@ -66,20 +71,41 @@ export class ProductsApiClient {
   }
 
   async listProducts(): Promise<ProductsListResult> {
-    const response = await fetch(`${this.baseUrl}/api/productsList`, {
-      method: "GET",
-    });
+    for (
+      let attempt = 1;
+      attempt <= MAX_QUEUE_FULL_API_ATTEMPTS;
+      attempt += 1
+    ) {
+      const response = await fetch(`${this.baseUrl}/api/productsList`, {
+        method: "GET",
+      });
 
-    const text = await response.text();
-    const parsed = ProductsListResponseSchema.parse(
-      this.parseJsonPayload(text),
-    );
+      const text = await response.text();
+      if (QUEUE_FULL_PAGE_PATTERN.test(text)) {
+        if (attempt === MAX_QUEUE_FULL_API_ATTEMPTS) {
+          throw new Error(
+            `EXTERNAL_QUEUE_FULL: Products API continued returning its temporary queue-full page after ${MAX_QUEUE_FULL_API_ATTEMPTS} request attempts.`,
+          );
+        }
 
-    return {
-      responseCode: parsed.responseCode,
-      products: parsed.products ?? [],
-      message: parsed.message ?? "",
-    };
+        await new Promise((resolve) =>
+          setTimeout(resolve, QUEUE_FULL_API_RETRY_DELAY_MS),
+        );
+        continue;
+      }
+
+      const parsed = ProductsListResponseSchema.parse(
+        this.parseJsonPayload(text),
+      );
+
+      return {
+        responseCode: parsed.responseCode,
+        products: parsed.products ?? [],
+        message: parsed.message ?? "",
+      };
+    }
+
+    throw new Error("Products API retry loop exited unexpectedly.");
   }
 
   async postProductsList(): Promise<{ responseCode: number; message: string }> {
@@ -149,5 +175,4 @@ export class ProductsApiClient {
       message: parsed.message ?? "",
     };
   }
-
 }
