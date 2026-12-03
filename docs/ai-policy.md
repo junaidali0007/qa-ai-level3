@@ -20,4 +20,4 @@
 ## Review & Audit Trail
 
 - All AI-generated code and proposed fixes must pass human review, type-checking, linting, and executable test verification before acceptance.
-- Retain human approval decisions and at least five representative prompt/output examples showing where AI suggestions were challenged or corrected.
+- Retain human approval decisions and at least five representative examples with the complete sanitized prompt, complete model output, and human challenge or correction. Clearly label reconstructed records; never present them as verbatim transcripts.

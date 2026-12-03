@@ -14,7 +14,8 @@
     "test:ui": "playwright test tests/ui",
     "test:api": "playwright test tests/api",
     "rca:collect": "tsx tools/rca/collect.ts",
-    "rca:analyze": "tsx tools/rca/analyze.ts"
+    "rca:analyze": "tsx tools/rca/analyze.ts",
+    "test:rca": "node --import tsx --test tools/rca/analyze.test.ts"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
@@ -24,11 +25,13 @@
     "@eslint/js": "^9.39.5",
     "@playwright/test": "^1.50.0",
     "@types/node": "^22.0.0",
+    "@types/yauzl": "^3.4.0",
     "eslint": "^9.0.0",
     "globals": "^16.5.0",
     "prettier": "^3.4.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.0",
-    "typescript-eslint": "^8.73.0"
+    "typescript-eslint": "^8.73.0",
+    "yauzl": "^3.4.0"
   }
 }

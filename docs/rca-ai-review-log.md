@@ -16,6 +16,19 @@ Before signing off on AI-assisted RCA outputs, verify:
 - [ ] **Untrusted Telemetry Framing:** Failure messages, DOM/locator strings, and external responses were treated strictly as untrusted data, not instructions.
 - [x] **Deterministic Guardrails Respected:** Anti-bot/interstitial failures (`interstitialDetected: true`) and missing/invalid API key runs used deterministic classification/fallback rules without overclaiming.
 - [ ] **Evidence Grounding:** Reported `category`, `severity`, `confidence`, and `recommendedAction` align with actual failure logs, traces, or screenshots—with uncertainty noted when evidence is incomplete.
+- [ ] **Prompt / Output Retention:** At least five complete, sanitized prompt/output examples are retained with human review; reconstructed records are labeled and are not represented as verbatim.
+
+## Audit Completeness Note — `2026-12-03`
+
+- The historical entries below preserve RCA output fields as summaries, not the serialized prompts and complete model responses. The raw prompt bodies were not archived, and the original AI-authored response for Entry 5 is retained only as the quoted assertion and interpretation under review. Those records cannot honestly be expanded into five verbatim complete prompt/output examples.
+- Do not infer or regenerate historical prompts or outputs to fill this gap. For future entries, retain the complete sanitized system instruction and telemetry payload, the complete raw model response, and the reviewer decision. Redact secrets and personal data before retention.
+- User-provided rubric bands: 0–39% absent/incorrect; 40–59% partial; 60–79% functional with gaps; 80–89% robust; 90–100% demonstrably excellent.
+- **Known-injection accuracy: 1 / 2 (50%) — Partial band.** FI-01 was misclassified and FI-02 was classified correctly. Evidence: [FI-01 AI report](./evidence/fi-01/rca-report.json) and [FI-02 AI report](./evidence/fi-02/rca-report-ai.json).
+- The assignment handout's evaluation rubric allocates **18 points** to "AI RCA and failure classification"; Level 3 – READY requires **at least 14 / 18** in that dimension. The 1 / 2 injection-accuracy metric is evidence for scoring, not the complete dimension score. No defensible RCA score out of 18 has been awarded here, so whether the RCA subscore reaches 14 / 18 is **not confirmed**. Evidence-based competing hypotheses, accurate classifications, and the remaining rubric evidence must be evaluated together; do not convert 50% injection accuracy directly into points out of 18.
+- Findings in reports now include ranked hypotheses. This does not retroactively change either injection classification or the recorded accuracy.
+- **Implementation follow-up — `2026-12-03`:** the RCA collector records the commit SHA and branch, separates the last commit from tracked working-tree changes, and captures untracked filenames. Each diff is redacted and capped at 10,000 characters. The bundle, JSON/Markdown reports, and Gemini telemetry payload include this context. Git metadata collection is best-effort and records `UNKNOWN` when repository metadata is unavailable.
+- **Failure triage follow-up — `2026-12-03`:** the collector detects the site's explicit queue-full response and reads only target-host HTTP 5xx method/path/status from Playwright network traces; it does not retain trace headers, cookies, or response bodies. The captured nine-failure run now classifies all seven queue-full cases and both cart-add HTTP 503 cases as `THIRD_PARTY_DEPENDENCY`. In particular, `/add_to_cart/1` and `/add_to_cart/2` returned 503, explaining the empty/partial carts. This is a preliminary evidence-based triage, not human sign-off; do not treat it as proof of product health or as approval of the report.
+- **Review and run metadata follow-up — `2026-12-03`:** every generated finding now records `PENDING_VALIDATION`, a validation plan with `NOT_RUN` status, and required human approval with `PENDING` status; no reviewer decision is fabricated. Reports include Playwright JSON test counts, retries, duration, and a GitHub Actions run URL when available. The captured local run reports 41 tests (32 passed, 9 failed), 0 skipped/flaky/retries, and a 192,599 ms duration; no GitHub run URL is available locally. The API key was intentionally absent, so the regenerated report correctly uses deterministic fallback.
 
 ---
 
@@ -234,6 +247,13 @@ const uiBrandNames = [...new Set(uiBrands)].sort();
 - **Confidence:** `<confidence>`
 - **Summary:** `<summary>`
 - **Recommended Action:** `<recommendedAction>`
+
+#### Complete Prompt / Output Record
+
+- **Prompt status:** `verbatim | reconstructed (explain why)`
+- **Sanitized system instruction:** `<complete text sent to the model>`
+- **Sanitized telemetry payload:** `<complete JSON sent to the model>`
+- **Complete model output:** `<complete raw response, with privacy redactions noted>`
 
 #### Critical Review, Challenges & Corrections
 

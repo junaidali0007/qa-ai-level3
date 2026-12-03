@@ -20,10 +20,10 @@ Produce evidence-grounded, structured failure diagnoses with calibrated confiden
 1. **Detect**: Read Playwright JSON/JUnit results, test ID, error, stack, retry count, run URL, and commit SHA.
 2. **Collect**: Gather trace, screenshot, DOM snapshot (if captured), console errors, sanitized request failures, and recent code diffs.
 3. **Correlate**: Pinpoint the failing assertion and prior step; separate root cause from downstream symptoms.
-4. **Hypothesize**: Rank competing causes and record evidence for and against each.
+4. **Hypothesize**: Rank at least three competing causes and record evidence for and against each. The leading hypothesis must match the report classification; use empty evidence lists when the telemetry does not support a claim.
 5. **Validate**: Re-run isolated test or inspect locator/API payload/diff; never silently edit test files.
 6. **Recommend**: Output classification, calibrated confidence (`0.0`–`1.0`), severity, reproduction steps, minimal proposed fix, owner, and next action.
-7. **Publish**: Write both a human-readable Markdown report and a structured JSON record (including `UNKNOWN` cases and fallback summary when AI is unavailable).
+7. **Publish**: Write both a human-readable Markdown report and a structured JSON record (including ranked hypotheses, `UNKNOWN` cases, and fallback summary when AI is unavailable).
 
 ## Interstitial & Anti-Bot Challenge Rule
 

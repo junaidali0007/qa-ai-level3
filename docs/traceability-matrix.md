@@ -34,17 +34,17 @@
 | AE-20 |  P2  | Subscriptions          | UI     | TC 10, 11        | Unique dummy email                | Subscription confirmation banner displayed             | `tests/ui/ancillary/home-navigation.spec.ts :: @AE-20` (home page); `tests/ui/cart/cart-mutations.spec.ts :: @AE-20` (cart page); assertion in `src/pages/HomePage.ts` | Pass                                                                                                                                                |
 | AE-21 |  P2  | Recommended items      | UI     | TC 22            | Homepage carousel item            | Recommended item added to cart successfully            | `tests/ui/ancillary/home-navigation.spec.ts :: @AE-21`                                                                                                                 | Pass                                                                                                                                                |
 | AE-22 |  P1  | Account API CRUD       | API    | API 11–14        | Unique user payload               | Create, read, update, and delete user via API          | `tests/api/auth.spec.ts :: @AE-22` (`@API11`–`@API14`; one test covering create → retrieve → update → delete)                                                          | Pass                                                                                                                                                |
-| AE-23 |  P1  | API method validation  | API    | API 2, 4         | Unsupported HTTP verbs            | Returns method-not-supported responseCode              | `tests/api/catalog.spec.ts :: @AE-23` (`@API2` POST, `@API4` PUT)                                                                                                      | **Partial** — both tests target `/api/productsList`; API 4 specifies `PUT /api/brandsList`, which is not asserted                                   |
+| AE-23 |  P1  | API method validation  | API    | API 2, 4         | Unsupported HTTP verbs            | Returns method-not-supported responseCode              | `tests/api/catalog.spec.ts :: @AE-23` (`@API2` POST, `@API4` PUT)                                                                                                      | Pass                                                                                                                                                |
 | AE-24 |  P1  | UI/API consistency     | UI/API | API 1, 3         | Live product/brand data           | UI prices/brands match API responses                   | `tests/integration/ui-api-consistency.spec.ts :: @AE-24` (product details vs `productsList`; brand sidebar vs `brandsList`)                                            | Pass                                                                                                                                                |
 
 ## Coverage Summary
 
-| Status        |   Count   |
-| :------------ | :-------: |
-| Pass          |    23     |
-| Partial       | 1 (AE-23) |
-| Not Automated |     0     |
-| **Total**     |  **24**   |
+| Status        | Count  |
+| :------------ | :----: |
+| Pass          |   24   |
+| Partial       |   0    |
+| Not Automated |   0    |
+| **Total**     | **24** |
 
 Risk distribution across the executable suite: `@P0` ×17, `@P1` ×16, `@P2` ×3. Layer tags are `@UI` and `@API`; source-reference tags `@API1`–`@API14` map individual tests to the published API practice list.
 
