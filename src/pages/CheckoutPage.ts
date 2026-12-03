@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from "@playwright/test";
 
 export class CheckoutPage {
   readonly deliveryAddressBox: Locator;
@@ -7,10 +7,12 @@ export class CheckoutPage {
   readonly placeOrderButton: Locator;
 
   constructor(private readonly page: Page) {
-    this.deliveryAddressBox = page.locator('#address_delivery');
-    this.billingAddressBox = page.locator('#address_invoice');
-    this.orderCommentTextarea = page.locator('#ordermsg textarea[name="message"]');
-    this.placeOrderButton = page.getByRole('link', { name: /place order/i });
+    this.deliveryAddressBox = page.locator("#address_delivery");
+    this.billingAddressBox = page.locator("#address_invoice");
+    this.orderCommentTextarea = page.locator(
+      '#ordermsg textarea[name="message"]',
+    );
+    this.placeOrderButton = page.getByRole("link", { name: /place order/i });
   }
 
   async enterCommentAndPlaceOrder(comment: string): Promise<void> {

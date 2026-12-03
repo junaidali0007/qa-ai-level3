@@ -57,7 +57,6 @@ test.describe("Catalog API Contracts @API", () => {
       }),
     );
   });
-  
 });
 
 test.describe("@AE-23 @P1 @APIMethodvalidation @API productsList unsupported methods @API", () => {
@@ -78,6 +77,4 @@ test.describe("@AE-23 @P1 @APIMethodvalidation @API productsList unsupported met
     expect(result.responseCode).toBe(405);
     expect(result.message).toMatch(/method is not supported/i);
   });
-
-  
 });

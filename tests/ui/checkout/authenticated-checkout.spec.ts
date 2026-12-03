@@ -125,7 +125,9 @@ test.describe("E2E flow of customer purchase journey @UI @catalog @checkout", ()
         await assertNoInterstitialBlock(page);
         await loginPage.startSignup(name, email);
 
-        await expect(page.getByText(/enter account information/i)).toBeVisible();
+        await expect(
+          page.getByText(/enter account information/i),
+        ).toBeVisible();
         await loginPage.completeSignup({
           password,
           firstName,

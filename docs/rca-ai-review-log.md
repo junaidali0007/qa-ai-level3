@@ -37,10 +37,9 @@ Before signing off on AI-assisted RCA outputs, verify:
 - **Recommended Action:** n/a — the deterministic rule's recommended action applied.
 - **Note on evidence:** the `report.json` from this run was not preserved. `artifacts/rca/` is gitignored and the file was overwritten by subsequent runs, so the exact deterministic category and confidence cannot now be quoted. Recorded as a gap in evidence retention; corrected from Entry 3 onward by copying each report into `docs/evidence/`.
 
-
 #### Critical Review, Challenges & Corrections
 
-- **SUPERSEDED BY ENTRY 2 (2026-11-27):** the root cause recorded below was *incorrect*. Re-testing the same key showed `/v1beta/models` returns 50 models, including `gemini-2.5-flash`, `gemini-2.5-pro` and `gemini-3.8-flash`, all advertising `generateContent`. The 404 was caused by model **retirement for new API keys**, not by an absence of text-generation models. The fallback behaviour described below was correct; the diagnosis of *why* was not.
+- **SUPERSEDED BY ENTRY 2 (2026-11-27):** the root cause recorded below was _incorrect_. Re-testing the same key showed `/v1beta/models` returns 50 models, including `gemini-2.5-flash`, `gemini-2.5-pro` and `gemini-3.8-flash`, all advertising `generateContent`. The 404 was caused by model **retirement for new API keys**, not by an absence of text-generation models. The fallback behaviour described below was correct; the diagnosis of _why_ was not.
 - **Agreement / Discrepancy:** gemini-2.5-flash returned HTTP 404 during npm run rca:analyze, and querying /v1beta/models for this API key returned only specialized/preview/audio/embedding models (lyria-*, _-tts_, robotics-er, computer-use, antigravity, deep-research, gemini-embedding-001) rather than a standard text-generation chat model.
 - **Corrections Made:** tools/rca/analyze.ts on its deterministic fallback guardrail instead of forcing a non-text model (such as TTS or embedding) to perform RCA classification, allowing report.md and report.json to complete safely with deterministic rules.
 - **Privacy / Guardrail Notes:** Confirmed HTTP 404 handled gracefully without crashing the pipeline or exposing secrets/PII; next step is re-verifying live AI mode once a key with a standard text Gemini model is used (and keeping npm run rca:collect ahead of npm run rca:analyze).
@@ -72,9 +71,9 @@ Once the model was corrected, the analyzer returned a schema-valid, evidence-gro
 
 #### Critical Review, Challenges & Corrections
 
-- **Agreement / Discrepancy:** The provider returned an explicit, actionable 404: *"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash."* This **overturns Entry 1's diagnosis**. `ListModels` returning a model proves nothing about callability, because retired models remain listed; availability must be confirmed by invoking the model. Entry 1's conclusion was reached by reading the model list and inferring, which is precisely the unverified-hypothesis failure mode `skills/rca.md` warns against — the correct status for it at the time was low-confidence or `UNKNOWN`, not a stated cause.
+- **Agreement / Discrepancy:** The provider returned an explicit, actionable 404: _"This model models/gemini-2.5-flash is no longer available to new users. Please update your code to use models/gemini-3.8-flash."_ This **overturns Entry 1's diagnosis**. `ListModels` returning a model proves nothing about callability, because retired models remain listed; availability must be confirmed by invoking the model. Entry 1's conclusion was reached by reading the model list and inferring, which is precisely the unverified-hypothesis failure mode `skills/rca.md` warns against — the correct status for it at the time was low-confidence or `UNKNOWN`, not a stated cause.
 - **Challenge to the provider's own advice:** the suggested replacement `gemini-3.8-flash` returned HTTP 503 "experiencing high demand" on every attempt, as did `gemini-3.6-flash` and `gemini-3.5-flash`. The provider's recommendation was therefore **not** adopted verbatim. `gemini-flash-lite-latest` was verified to answer successfully and became the default.
-- **Challenge to the AI finding itself:** the model classified the staged failure as `LOCATOR_OR_UI_CHANGE` (0.85) where the deterministic rule classified the same evidence as `TIMING_OR_FLAKINESS` (0.72). Reviewer judgement: the AI classification is the better one for this input, because the error is a timeout on a *specific, previously stable* selector rather than a general wait failure. The deterministic rule is retained unchanged as the safe default; it is not tuned to match the model, since matching a single sample would be overfitting.
+- **Challenge to the AI finding itself:** the model classified the staged failure as `LOCATOR_OR_UI_CHANGE` (0.85) where the deterministic rule classified the same evidence as `TIMING_OR_FLAKINESS` (0.72). Reviewer judgement: the AI classification is the better one for this input, because the error is a timeout on a _specific, previously stable_ selector rather than a general wait failure. The deterministic rule is retained unchanged as the safe default; it is not tuned to match the model, since matching a single sample would be overfitting.
 - **Corrections Made:**
   1. `DEFAULT_AI_MODEL` changed to `gemini-flash-lite-latest`, with the evidence recorded in-code.
   2. Bounded retry (3 attempts, exponential backoff) added for HTTP 429/503 so a transient demand spike no longer silently degrades the entire run to the deterministic path. 404 is deliberately **not** retried, being a configuration fault.
@@ -88,6 +87,7 @@ Once the model was corrected, the analyzer returned a schema-valid, evidence-gro
 - **Date (PKT / UTC):** `2026-11-27`
 
 ---
+
 ### Entry 3 — `2026-11-28` | `fi-01-script-fault` (FI-01 controlled script fault)
 
 - **Run Context:** Local run on branch `fi-01-script-fault`, cut from `main` @ `db887a60` ("Decrease Smoke tests"). Target test: `tests/ui/catalog/product-detail.spec.ts` (`@AE-12`).
@@ -112,7 +112,7 @@ Once the model was corrected, the analyzer returned a schema-valid, evidence-gro
 
 - **Why the model could not have known:** the telemetry contract in `tools/rca/analyze.ts` sends only `testTitle`, `sanitizedErrorMessage`, `availableArtifacts` and `hasTraceOrScreenshot`. It sends no code diff and no commit SHA, both of which the RCA specification lists under the "Collect" stage. A wrong expected value in a test and a wrong computed value in the application produce byte-identical telemetry, so the discriminating evidence was never available. The misclassification is therefore traceable to a gap in evidence collection, not to model judgement alone.
 
-- **Second finding — miscalibrated confidence:** `analyze.ts` caps confidence at 0.55 only when no screenshot or trace exists (`hasVisualOrTrace`). This run had both, so the raw 0.85 passed through uncapped. The guard keys on artifact *presence* rather than artifact *relevance*: `test-failed-1.png` and `trace.zip` prove the interaction occurred but cannot discriminate between the competing hypotheses. The guard did not merely fail to fire — it permitted the overclaim. Per the RCA specification an unverified hypothesis must read as low-confidence or `UNKNOWN`, never as fact; 0.85 states it as fact.
+- **Second finding — miscalibrated confidence:** `analyze.ts` caps confidence at 0.55 only when no screenshot or trace exists (`hasVisualOrTrace`). This run had both, so the raw 0.85 passed through uncapped. The guard keys on artifact _presence_ rather than artifact _relevance_: `test-failed-1.png` and `trace.zip` prove the interaction occurred but cannot discriminate between the competing hypotheses. The guard did not merely fail to fire — it permitted the overclaim. Per the RCA specification an unverified hypothesis must read as low-confidence or `UNKNOWN`, never as fact; 0.85 states it as fact.
 
 - **Deterministic comparison:** the deterministic path alone would have returned `UNKNOWN` at 0.40 for this error shape, because `expect(received).toBe(expected)` matches none of the interstitial, network, timeout or strict-mode rules in `classifyDeterministically()`. For this fault the deterministic fallback was the **safer** answer — uncertain and honest rather than confident and wrong.
 
@@ -129,48 +129,51 @@ Once the model was corrected, the analyzer returned a schema-valid, evidence-gro
 - **Date (PKT / UTC):** 2026-11-28
 
 ---
+
 ### Entry 4 — 2026-11-30 | fi-02-network-fault (FI-02 controlled network fault)
 
-- *Run Context:* Local run on branch fi-02-network-fault, cut from main @ 5f4a44c. New test tests/ui/catalog/fi-02-network-fault.spec.ts.
-- *Injected Fault:* commit 482b923bf19a003c91bd1866f2edbb213f38c7ea added a test that calls page.route('**/products', route => route.abort('connectionfailed')) and then navigates to /products. Playwright reported page.goto: net::ERR_CONNECTION_FAILED.
-- *Scope of injection:* page.route() intercepts only within this test's own browser context. No request to the live site was blocked outside it, no additional load was generated, and no anti-bot control was touched or bypassed. The failure is test-controlled by construction.
-- *Repair:* none required. Nothing was broken — the fault is the test. The branch is pushed for auditability and never merged.
+- _Run Context:_ Local run on branch fi-02-network-fault, cut from main @ 5f4a44c. New test tests/ui/catalog/fi-02-network-fault.spec.ts.
+- _Injected Fault:_ commit 482b923bf19a003c91bd1866f2edbb213f38c7ea added a test that calls page.route('**/products', route => route.abort('connectionfailed')) and then navigates to /products. Playwright reported page.goto: net::ERR_CONNECTION_FAILED.
+- _Scope of injection:_ page.route() intercepts only within this test's own browser context. No request to the live site was blocked outside it, no additional load was generated, and no anti-bot control was touched or bypassed. The failure is test-controlled by construction.
+- _Repair:_ none required. Nothing was broken — the fault is the test. The branch is pushed for auditability and never merged.
 
 #### AI RCA Output Summary (run 1, key present)
 
-- *Category:* ENVIRONMENT_OR_NETWORK  *Severity:* LOW  *Confidence:* 0.95  *Source:* ai-assisted
-- *Summary:* "The test experienced a network connection failure (net::ERR_CONNECTION_FAILED) while navigating to the target URL during a controlled network fault injection test."
-- *Recommended Action:* "Verify that the network routing rule or interception setup for the fault injection test is correctly aborting the intended request without causing unexpected unhandled connection failures."
+- _Category:_ ENVIRONMENT_OR_NETWORK _Severity:_ LOW _Confidence:_ 0.95 _Source:_ ai-assisted
+- _Summary:_ "The test experienced a network connection failure (net::ERR_CONNECTION_FAILED) while navigating to the target URL during a controlled network fault injection test."
+- _Recommended Action:_ "Verify that the network routing rule or interception setup for the fault injection test is correctly aborting the intended request without causing unexpected unhandled connection failures."
 
 #### Deterministic RCA Output (run 2, key commented out, same bundle)
 
-- *Category:* ENVIRONMENT_OR_NETWORK  *Severity:* HIGH  *Confidence:* 0.78  *Source:* deterministic  *Fallback:* missing_api_key
-- *Summary:* "Network or upstream availability error detected in failure logs before assertion completion."
+- _Category:_ ENVIRONMENT_OR_NETWORK _Severity:_ HIGH _Confidence:_ 0.78 _Source:_ deterministic _Fallback:_ missing_api_key
+- _Summary:_ "Network or upstream availability error detected in failure logs before assertion completion."
 
 #### Critical Review, Challenges & Corrections
 
-- *Agreement / Discrepancy: ACCEPTED on category.* Both paths independently returned ENVIRONMENT_OR_NETWORK, which is the correct classification for a test-controlled network fault. rca:collect was run once and rca:analyze twice, so the bundle was identical and the only variable was the presence of AI_API_KEY.
+- _Agreement / Discrepancy: ACCEPTED on category._ Both paths independently returned ENVIRONMENT_OR_NETWORK, which is the correct classification for a test-controlled network fault. rca:collect was run once and rca:analyze twice, so the bundle was identical and the only variable was the presence of AI_API_KEY.
 
-- *Confound — the test title leaked intent.* The AI's summary states the failure occurred "during a controlled network fault injection test". It could only know that from testTitle, which contains "FI-02 controlled network fault". The classifier was therefore partly told the answer rather than deducing it from the error signature alone. In a real incident a failing test would not announce that it was a deliberate injection, so this is a weaker demonstration than it first appears, and weaker than FI-01's miss was strong. Recorded rather than concealed. Mitigation for future injections: use a neutral test title.
+- _Confound — the test title leaked intent._ The AI's summary states the failure occurred "during a controlled network fault injection test". It could only know that from testTitle, which contains "FI-02 controlled network fault". The classifier was therefore partly told the answer rather than deducing it from the error signature alone. In a real incident a failing test would not announce that it was a deliberate injection, so this is a weaker demonstration than it first appears, and weaker than FI-01's miss was strong. Recorded rather than concealed. Mitigation for future injections: use a neutral test title.
 
-- *Severity divergence.* The AI returned LOW, the deterministic rule HIGH. The deterministic rule hardcodes HIGH for every ENVIRONMENT_OR_NETWORK finding. On this evidence the AI's LOW is the better judgement, since a self-inflicted interception is not a production availability incident — but a hardcoded severity cannot express that distinction. Recorded as a known limitation of the deterministic rule; not changed, because tuning it to match one sample would be overfitting.
+- _Severity divergence._ The AI returned LOW, the deterministic rule HIGH. The deterministic rule hardcodes HIGH for every ENVIRONMENT_OR_NETWORK finding. On this evidence the AI's LOW is the better judgement, since a self-inflicted interception is not a production availability incident — but a hardcoded severity cannot express that distinction. Recorded as a known limitation of the deterministic rule; not changed, because tuning it to match one sample would be overfitting.
 
-- *Confidence trend across injections.* 0.85 (FI-01, wrong), 0.95 (FI-02, right). The model reports high confidence regardless of whether the evidence can discriminate between hypotheses. Here 0.95 is defensible because net::ERR_CONNECTION_FAILED is unambiguous; in FI-01 it was not. This reinforces the calibration finding in Entry 3: confidence appears to track the model's fluency rather than evidence quality.
+- _Confidence trend across injections._ 0.85 (FI-01, wrong), 0.95 (FI-02, right). The model reports high confidence regardless of whether the evidence can discriminate between hypotheses. Here 0.95 is defensible because net::ERR_CONNECTION_FAILED is unambiguous; in FI-01 it was not. This reinforces the calibration finding in Entry 3: confidence appears to track the model's fluency rather than evidence quality.
 
-- *No product defect claimed.* The failure was engineered by the engineer. automationexercise.com behaved correctly and was never the subject of the fault.
+- _No product defect claimed._ The failure was engineered by the engineer. automationexercise.com behaved correctly and was never the subject of the fault.
 
-- *RCA accuracy on this injection: 1 / 1.* Cumulative across both injections: *1 / 2*.
+- _RCA accuracy on this injection: 1 / 1._ Cumulative across both injections: _1 / 2_.
 
 #### Human Sign-Off
 
-- *Reviewer:* Junaid
-- *Decision:* Accepted — classification correct on both paths; severity divergence and title confound recorded as limitations.
-- *Date (PKT / UTC):* 2026-11-30
+- _Reviewer:_ Junaid
+- _Decision:_ Accepted — classification correct on both paths; severity divergence and title confound recorded as limitations.
+- _Date (PKT / UTC):_ 2026-11-30
+
 ---
+
 ### Entry 5 — `2026-11-30` | `AE-24` UI/API consistency — AI-authored oracle rejected on evidence
 
 - **Run Context:** Local run of `tests/integration/ui-api-consistency.spec.ts` (`@AE-24`), first execution after the test was drafted with AI assistance.
-- **Execution Mode:** n/a — this entry reviews an AI-authored *test*, not an AI RCA classification.
+- **Execution Mode:** n/a — this entry reviews an AI-authored _test_, not an AI RCA classification.
 - **Provider / Model:** n/a (code-generation assistance, not the RCA pipeline)
 - **Target / Failure Summary:** The brand-consistency assertion failed on first run with a 26-line diff against `/api/brandsList`.
 
@@ -190,7 +193,7 @@ It was accompanied by the claim that a failure here "means the UI and API disagr
 
 - **Agreement / Discrepancy: AI OUTPUT REJECTED.** Both the assertion and the stated interpretation of its failure were wrong. The diff reported 34 entries expected against 8 received, with **no brand missing from either side**: `/api/brandsList` returns multiple rows per brand name (Polo ×6, Biba ×5, H&M ×5, Madame ×5, Babyhug ×4, Allen Solly Junior ×3, Kookie Kids ×3, Mast & Harbour ×3 — 34 rows across 8 distinct names), while the sidebar renders each name once. The sets of distinct names agreed perfectly.
 
-- **Nature of the error:** the assertion committed a category error. It compared *API row count* against *UI link count*, two different quantities that were never intended to match. The failure was therefore not evidence of a UI/API disagreement at all, and the accompanying prose would have led a reader to precisely the wrong conclusion.
+- **Nature of the error:** the assertion committed a category error. It compared _API row count_ against _UI link count_, two different quantities that were never intended to match. The failure was therefore not evidence of a UI/API disagreement at all, and the accompanying prose would have led a reader to precisely the wrong conclusion.
 
 - **Correction applied:** the oracle was restated as set equality over distinct names:
 
@@ -199,7 +202,7 @@ const apiBrandNames = [...new Set(brands.map((b) => b.brand.trim()))].sort();
 const uiBrandNames = [...new Set(uiBrands)].sort();
 ```
 
-- **Explicitly NOT done:** the assertion was not downgraded to a subset check, not wrapped in a try/catch, and not relaxed to a count comparison. Deduplication corrects *what is being compared*; it does not weaken the check. The corrected oracle still fails if the UI hides a brand the API knows, or shows one the API does not — which is the actual AE-24 requirement. Per `skills/review.md`, weakening an assertion in order to obtain a green run is grounds for rejection.
+- **Explicitly NOT done:** the assertion was not downgraded to a subset check, not wrapped in a try/catch, and not relaxed to a count comparison. Deduplication corrects _what is being compared_; it does not weaken the check. The corrected oracle still fails if the UI hides a brand the API knows, or shows one the API does not — which is the actual AE-24 requirement. Per `skills/review.md`, weakening an assertion in order to obtain a green run is grounds for rejection.
 
 - **Guardrail observation:** this is a case where AI-generated test code carried a plausible-looking but incorrect oracle alongside confident prose about what its failure would mean. Had the test been accepted on code review alone, a future genuine UI/API divergence would have been indistinguishable from this pre-existing noise. Executable verification, not inspection, is what caught it — which is why `docs/ai-policy.md` requires AI-generated code to pass "executable test verification before acceptance".
 

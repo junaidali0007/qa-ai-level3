@@ -1,15 +1,15 @@
-import { test as base } from '@playwright/test';
-import { AccountsApiClient, type TestAccountInput } from '../api/accounts.js';
-import { ProductsApiClient } from '../api/products.js';
-import { CartPage } from '../pages/CartPage.js';
-import { CheckoutPage } from '../pages/CheckoutPage.js';
-import { HomePage } from '../pages/HomePage.js';
-import { LoginPage } from '../pages/LoginPage.js';
-import { ProductsPage } from '../pages/ProductsPage.js';
-import { ProductDetailsPage } from '../pages/ProductDetailsPage.js';
-import { PaymentPage } from '../pages/PaymentPage.js';
-import { PaymentDonePage } from '../pages/PaymentDonePage.js';
-import { ContactUsPage } from '../pages/ContactUsPage.js';
+import { test as base } from "@playwright/test";
+import { AccountsApiClient, type TestAccountInput } from "../api/accounts.js";
+import { ProductsApiClient } from "../api/products.js";
+import { CartPage } from "../pages/CartPage.js";
+import { CheckoutPage } from "../pages/CheckoutPage.js";
+import { HomePage } from "../pages/HomePage.js";
+import { LoginPage } from "../pages/LoginPage.js";
+import { ProductsPage } from "../pages/ProductsPage.js";
+import { ProductDetailsPage } from "../pages/ProductDetailsPage.js";
+import { PaymentPage } from "../pages/PaymentPage.js";
+import { PaymentDonePage } from "../pages/PaymentDonePage.js";
+import { ContactUsPage } from "../pages/ContactUsPage.js";
 
 interface FrameworkFixtures {
   homePage: HomePage;
@@ -24,7 +24,6 @@ interface FrameworkFixtures {
   paymentPage: PaymentPage;
   paymentDonePage: PaymentDonePage;
   contactUsPage: ContactUsPage;
-
 }
 
 function buildUniqueAccount(workerIndex: number): TestAccountInput {
@@ -33,14 +32,14 @@ function buildUniqueAccount(workerIndex: number): TestAccountInput {
     name: `QA User ${uniqueSuffix}`,
     email: `qa.capstone.${uniqueSuffix}@example.com`,
     password: `Pass!${uniqueSuffix}`,
-    firstname: 'QA',
+    firstname: "QA",
     lastname: `Tester${workerIndex}`,
-    address1: '123 Test Automation Lane',
-    country: 'Canada',
-    zipcode: 'M5V2T6',
-    state: 'Ontario',
-    city: 'Toronto',
-    mobile_number: '4165550199',
+    address1: "123 Test Automation Lane",
+    country: "Canada",
+    zipcode: "M5V2T6",
+    state: "Ontario",
+    city: "Toronto",
+    mobile_number: "4165550199",
   };
 }
 
@@ -67,10 +66,10 @@ export const test = base.extend<FrameworkFixtures>({
   productDetailsPage: async ({ page }, use) => {
     await use(new ProductDetailsPage(page));
   },
-  accountsApi: async ({ }, use) => {
+  accountsApi: async ({}, use) => {
     await use(new AccountsApiClient());
   },
-  productsApi: async ({ }, use) => {
+  productsApi: async ({}, use) => {
     await use(new ProductsApiClient());
   },
   paymentPage: async ({ page }, use) => {
@@ -92,11 +91,13 @@ export const test = base.extend<FrameworkFixtures>({
     try {
       await use(account);
     } finally {
-      await accountsApi.deleteAccount(account.email, account.password).catch(() => {
-        // Best-effort cleanup so teardown never masks a real test assertion failure.
-      });
+      await accountsApi
+        .deleteAccount(account.email, account.password)
+        .catch(() => {
+          // Best-effort cleanup so teardown never masks a real test assertion failure.
+        });
     }
   },
 });
 
-export { expect } from '@playwright/test';
+export { expect } from "@playwright/test";

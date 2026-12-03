@@ -1,5 +1,4 @@
 import { test, expect } from "../../../src/fixtures/testFixtures.js";
-import { CartPage } from "../../../src/pages/CartPage.js";
 import {
   assertNoInterstitialBlock,
   gotoAndVerify,
@@ -29,7 +28,6 @@ test.describe("Cart Item Add & Remove @UI @cart", () => {
     await cartPage.removeItemAt(0);
     await expect.poll(async () => cartPage.rowCount()).toBe(initialCount - 1);
   });
-
 });
 
 test.describe("Subscription from Cart Page @UI", () => {
@@ -45,4 +43,3 @@ test.describe("Subscription from Cart Page @UI", () => {
     await homePage.subscribeToNewsletter(uniqueEmail);
   });
 });
-

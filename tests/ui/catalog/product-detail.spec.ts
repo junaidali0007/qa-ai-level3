@@ -1,21 +1,23 @@
 import { expect, test } from "../../../src/fixtures/testFixtures.js";
-import { assertNoInterstitialBlock, gotoAndVerify } from "../../../src/utils/navigation.js";
+import {
+  assertNoInterstitialBlock,
+  gotoAndVerify,
+} from "../../../src/utils/navigation.js";
 import { ProductsPage } from "../../../src/pages/ProductsPage.js";
 
 test.describe("Product Detail page @UI @catalog", () => {
-  test(
-    "@AE-12 @P0 @QuantityCalculation @UI open first product details, increase quantity, add to cart and verify cart quantity and total",
-    async ({ page }) => {
-      await gotoAndVerify(page, "/products");
-      await assertNoInterstitialBlock(page);
+  test("@AE-12 @P0 @QuantityCalculation @UI open first product details, increase quantity, add to cart and verify cart quantity and total", async ({
+    page,
+  }) => {
+    await gotoAndVerify(page, "/products");
+    await assertNoInterstitialBlock(page);
 
-      const productsPage = new ProductsPage(page);
-      const productDetailsPage = await productsPage.openFirstProductDetails();
+    const productsPage = new ProductsPage(page);
+    const productDetailsPage = await productsPage.openFirstProductDetails();
 
-      await productDetailsPage.verifyProductDetails();
-      await productDetailsPage.addProductToCartAndVerify("1", 4);
-    },
-  );
+    await productDetailsPage.verifyProductDetails();
+    await productDetailsPage.addProductToCartAndVerify("1", 4);
+  });
 
   test("@AE-18 @P1 @productReview @UI @catalog submit product review and verify success message", async ({
     page,

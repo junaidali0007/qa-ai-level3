@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from "@playwright/test";
 
 export class PaymentPage {
   readonly heading: Locator;
@@ -10,7 +10,7 @@ export class PaymentPage {
   readonly payAndConfirmButton: Locator;
 
   constructor(private readonly page: Page) {
-    this.heading = page.getByRole('heading', { name: 'Payment', exact: true });
+    this.heading = page.getByRole("heading", { name: "Payment", exact: true });
     this.nameOnCardInput = page.locator('input[data-qa="name-on-card"]');
     this.cardNumberInput = page.locator('input[data-qa="card-number"]');
     this.cvcInput = page.locator('input[data-qa="cvc"]');

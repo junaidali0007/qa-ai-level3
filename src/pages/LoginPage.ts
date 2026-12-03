@@ -1,4 +1,4 @@
-import type { Locator, Page } from '@playwright/test';
+import type { Locator, Page } from "@playwright/test";
 
 interface SignupDetails {
   password: string;
@@ -46,11 +46,11 @@ export class LoginPage {
     this.signupEmailInput = page.locator('input[data-qa="signup-email"]');
     this.signupButton = page.locator('button[data-qa="signup-button"]');
 
-    this.signupGenderMaleRadio = page.locator('#id_gender1');
-    this.signupPasswordInput = page.locator('#password');
-    this.signupBirthDaySelect = page.locator('#days');
-    this.signupBirthMonthSelect = page.locator('#months');
-    this.signupBirthYearSelect = page.locator('#years');
+    this.signupGenderMaleRadio = page.locator("#id_gender1");
+    this.signupPasswordInput = page.locator("#password");
+    this.signupBirthDaySelect = page.locator("#days");
+    this.signupBirthMonthSelect = page.locator("#months");
+    this.signupBirthYearSelect = page.locator("#years");
     this.signupFirstNameInput = page.locator('[data-qa="first_name"]');
     this.signupLastNameInput = page.locator('[data-qa="last_name"]');
     this.signupCompanyInput = page.locator('[data-qa="company"]');
@@ -78,9 +78,9 @@ export class LoginPage {
   async completeSignup(details: SignupDetails): Promise<void> {
     await this.signupGenderMaleRadio.check();
     await this.signupPasswordInput.fill(details.password);
-    await this.signupBirthDaySelect.selectOption('10');
-    await this.signupBirthMonthSelect.selectOption('5');
-    await this.signupBirthYearSelect.selectOption('1995');
+    await this.signupBirthDaySelect.selectOption("10");
+    await this.signupBirthMonthSelect.selectOption("5");
+    await this.signupBirthYearSelect.selectOption("1995");
     await this.signupFirstNameInput.fill(details.firstName);
     await this.signupLastNameInput.fill(details.lastName);
     await this.signupCompanyInput.fill(details.company);
