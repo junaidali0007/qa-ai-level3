@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 export class CartPage {
   readonly proceedToCheckoutButton: Locator;
@@ -91,5 +91,38 @@ export class CartPage {
     throw new Error(
       `Product "${productName}" with price "${productPrice}" and quantity "1" not found in cart.`,
     );
+  }
+
+  async verifyProductsAndCombinedTotal(productIds: number[]): Promise<void> {
+    expect(productIds.length).toBeGreaterThan(1);
+    expect(new Set(productIds).size).toBe(productIds.length);
+    await expect(this.cartRows).toHaveCount(productIds.length);
+
+    let expectedCombinedTotal = 0;
+    let actualCombinedTotal = 0;
+
+    for (const productId of productIds) {
+      const row = this.page.locator(`#product-${productId}`);
+      await expect(row).toBeVisible();
+
+      const price = this.parseRupeeAmount(
+        await row.locator(".cart_price p").innerText(),
+      );
+      const quantity = Number(
+        (await row.locator(".cart_quantity button").innerText()).trim(),
+      );
+      const lineTotal = this.parseRupeeAmount(
+        await row.locator(".cart_total p").innerText(),
+      );
+
+      expect(price).toBeGreaterThan(0);
+      expect(quantity).toBeGreaterThan(0);
+      expect(lineTotal).toBe(price * quantity);
+
+      expectedCombinedTotal += price * quantity;
+      actualCombinedTotal += lineTotal;
+    }
+
+    expect(actualCombinedTotal).toBe(expectedCombinedTotal);
   }
 }

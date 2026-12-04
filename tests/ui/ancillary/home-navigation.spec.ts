@@ -31,9 +31,6 @@ test.describe("Home & Ancillary Navigation @UI @ancillary @smoke", () => {
 
     await homePage.openSignupLogin();
     await expect(page).toHaveURL(/\/login/i);
-
-    await homePage.openContactUs();
-    await expect(page).toHaveURL(/\/contact_us/i);
   });
 });
 

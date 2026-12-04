@@ -21,10 +21,11 @@ Before signing off on AI-assisted RCA outputs, verify:
 ## Audit Completeness Note — `2026-12-03`
 
 - The historical entries below preserve RCA output fields as summaries, not the serialized prompts and complete model responses. The raw prompt bodies were not archived, and the original AI-authored response for Entry 5 is retained only as the quoted assertion and interpretation under review. Those records cannot honestly be expanded into five verbatim complete prompt/output examples.
-- Do not infer or regenerate historical prompts or outputs to fill this gap. For future entries, retain the complete sanitized system instruction and telemetry payload, the complete raw model response, and the reviewer decision. Redact secrets and personal data before retention.
+- At the user's request, five **reconstructed** review examples have been added in [Sanitized AI Prompt / Output Review Examples](./evidence/ai-review-examples.md). They are explicitly not represented as historical verbatim transcripts; report-normalized outputs and previously recorded human decisions are distinguished from raw provider responses.
+- The prompt/output retention checklist remains open: future entries must retain the complete sanitized system instruction and telemetry payload, complete raw model response, and reviewer decision. Redact secrets and personal data before retention.
 - User-provided rubric bands: 0–39% absent/incorrect; 40–59% partial; 60–79% functional with gaps; 80–89% robust; 90–100% demonstrably excellent.
-- **Known-injection accuracy: 1 / 2 (50%) — Partial band.** FI-01 was misclassified and FI-02 was classified correctly. Evidence: [FI-01 AI report](./evidence/fi-01/rca-report.json) and [FI-02 AI report](./evidence/fi-02/rca-report-ai.json).
-- The assignment handout's evaluation rubric allocates **18 points** to "AI RCA and failure classification"; Level 3 – READY requires **at least 14 / 18** in that dimension. The 1 / 2 injection-accuracy metric is evidence for scoring, not the complete dimension score. No defensible RCA score out of 18 has been awarded here, so whether the RCA subscore reaches 14 / 18 is **not confirmed**. Evidence-based competing hypotheses, accurate classifications, and the remaining rubric evidence must be evaluated together; do not convert 50% injection accuracy directly into points out of 18.
+- **Original known-injection accuracy: 1 / 2 (50%) — historical baseline.** FI-01 was misclassified and FI-02 was classified correctly. Evidence: [FI-01 AI report](./evidence/fi-01/rca-report.json) and [FI-02 AI report](./evidence/fi-02/rca-report-ai.json). The separate, human-reviewed 2026-12-04 retest classified both cases correctly; see [FI-01 / FI-02 AI Classification Re-evaluation](./evidence/fi-retest-2026-12-04.md).
+- The assignment handout's evaluation rubric allocates **18 points** to "AI RCA and failure classification"; Level 3 – READY requires **at least 14 / 18** in that dimension. The historical 1 / 2 and the new 2 / 2 retest are evidence for scoring, not the complete dimension score. No defensible RCA score out of 18 has been awarded here, so whether the RCA subscore reaches 14 / 18 is **not confirmed**. Evidence-based competing hypotheses, accurate classifications, and the remaining rubric evidence must be evaluated together; do not convert either small-sample result directly into points out of 18.
 - Findings in reports now include ranked hypotheses. This does not retroactively change either injection classification or the recorded accuracy.
 - **Implementation follow-up — `2026-12-03`:** the RCA collector records the commit SHA and branch, separates the last commit from tracked working-tree changes, and captures untracked filenames. Each diff is redacted and capped at 10,000 characters. The bundle, JSON/Markdown reports, and Gemini telemetry payload include this context. Git metadata collection is best-effort and records `UNKNOWN` when repository metadata is unavailable.
 - **Failure triage follow-up — `2026-12-03`:** the collector detects the site's explicit queue-full response and reads only target-host HTTP 5xx method/path/status from Playwright network traces; it does not retain trace headers, cookies, or response bodies. The captured nine-failure run now classifies all seven queue-full cases and both cart-add HTTP 503 cases as `THIRD_PARTY_DEPENDENCY`. In particular, `/add_to_cart/1` and `/add_to_cart/2` returned 503, explaining the empty/partial carts. This is a preliminary evidence-based triage, not human sign-off; do not treat it as proof of product health or as approval of the report.
@@ -228,6 +229,18 @@ const uiBrandNames = [...new Set(uiBrands)].sort();
 - **Reviewer:** Junaid
 - **Decision:** AI-authored oracle rejected; corrected oracle adopted and verified.
 - **Date (PKT / UTC):** 2026-11-30
+
+---
+
+### Entry 6 — `2026-12-04` | FI-01 / FI-02 isolated AI re-evaluation
+
+- **Run Context:** Two sanitized failure bundles analyzed outside the repository; no project files or live application endpoints were used as evaluation targets.
+- **Execution Mode:** `ai-assisted`
+- **Provider / Model:** `gemini` / `gemini-flash-lite-latest`
+- **Results:** FI-01 returned `TEST_SCRIPT_DEFECT` at 0.95 confidence; FI-02 returned `ENVIRONMENT_OR_NETWORK` at 0.85 confidence. Both match their known categories.
+- **Human Sign-Off:** The user confirmed both classifications as correct. New retest result: **2 / 2**; original result remains **1 / 2** and is not overwritten.
+- **Limitations:** The FI-02 title was neutralized and its URL sanitized. The analyzer retained report-normalized output, not the full serialized prompt or raw provider response; this entry is not one of the five complete prompt/output transcripts. The **14 / 18** rubric threshold remains unconfirmed.
+- **Evidence:** [FI-01 / FI-02 AI Classification Re-evaluation](./evidence/fi-retest-2026-12-04.md)
 
 ---
 

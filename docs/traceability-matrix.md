@@ -51,3 +51,5 @@ Risk distribution across the executable suite: `@P0` ×17, `@P1` ×16, `@P2` ×3
 ## Notes on Scenario Grouping
 
 `AE-15`, `AE-16` and `AE-17` are covered by the end-to-end purchase journey in `authenticated-checkout.spec.ts`, which the assignment defines as sequential steps of one scenario — address assertion at step 6, invoice capture at step 8 — rather than as independent cases. Per-scenario pass/fail granularity is preserved through `test.step()` boundaries, which appear individually in the HTML report and trace, so a failure identifies the specific step that broke.
+
+The flagship `@AE-15` journey creates a disposable account, adds two distinct products, verifies each line total and their combined cart total, completes checkout, downloads the invoice, and deletes the account. The provisioned-account checkout journey performs the same two-product total checks before checkout.

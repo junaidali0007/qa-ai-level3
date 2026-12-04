@@ -6,7 +6,7 @@ import {
 } from "../../../src/utils/navigation.js";
 
 test.describe("E2E flow of customer purchase journey @UI @catalog @checkout", () => {
-  test("@AE-16 @AE-17 @P0 @P1 @AddressConsistency @UI logs in with provisioned account, adds product to cart, and reaches checkout", async ({
+  test("@AE-16 @AE-17 @P0 @P1 @AddressConsistency @UI logs in with provisioned account, adds two products, and reaches checkout", async ({
     page,
     homePage,
     loginPage,
@@ -33,17 +33,14 @@ test.describe("E2E flow of customer purchase journey @UI @catalog @checkout", ()
       ).toBeVisible();
     });
 
-    await test.step("Search product, add to cart, and verify cart contents", async () => {
+    await test.step("Add two products and verify line and combined cart totals", async () => {
       await homePage.openProducts();
       await assertNoInterstitialBlock(page);
-      await productsPage.searchFor("Top");
-
-      await productsPage.addToCartButtonForProductId(1).click();
-      await productsPage.clickContinueShoppingIfVisible();
+      await productsPage.addMultipleProductsToCartAndVerify([1, 2]);
 
       await homePage.openCart();
       await assertNoInterstitialBlock(page);
-      expect(await cartPage.rowCount()).toBeGreaterThan(0);
+      await cartPage.verifyProductsAndCombinedTotal([1, 2]);
     });
 
     await test.step("Proceed to checkout, verify address details, and place order", async () => {
@@ -149,16 +146,14 @@ test.describe("E2E flow of customer purchase journey @UI @catalog @checkout", ()
         ).toBeVisible();
       });
 
-      await test.step("Add a product to the cart and verify checkout address", async () => {
+      await test.step("Add two products, verify combined total, and check out", async () => {
         await homePage.openProducts();
         await assertNoInterstitialBlock(page);
-        await productsPage.searchFor("Top");
-        await productsPage.addToCartButtonForProductId(1).click();
-        await productsPage.clickContinueShoppingIfVisible();
+        await productsPage.addMultipleProductsToCartAndVerify([1, 2]);
 
         await homePage.openCart();
         await assertNoInterstitialBlock(page);
-        await expect(cartPage.cartRows.first()).toBeVisible();
+        await cartPage.verifyProductsAndCombinedTotal([1, 2]);
         await cartPage.proceedToCheckout();
         await assertNoInterstitialBlock(page);
 
