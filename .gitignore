@@ -6,3 +6,4 @@ playwright/.cache/
 artifacts/rca/
 .env
 reports/
+all-blob-reports/

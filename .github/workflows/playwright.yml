@@ -1,5 +1,8 @@
 name: Playwright QA & Automated RCA
 
+permissions:
+  contents: read
+
 on:
   push:
     branches: [main, "feat/**"]
@@ -13,6 +16,8 @@ jobs:
   e2e-and-api:
     timeout-minutes: 30
     runs-on: ubuntu-latest
+    outputs:
+      report-uploaded: ${{ steps.pages-artifact.outcome }}
 
     steps:
       - name: Checkout repository
@@ -39,11 +44,33 @@ jobs:
       - name: Check formatting
         run: npm run format:check
 
-      - name: Run Playwright suite
+      # Smoke gate: if smoke fails, the non-smoke step is skipped.
+      - name: Run smoke suite
         env:
           CI: true
+          BLOB_NAME: smoke
           BASE_URL: ${{ vars.BASE_URL || 'https://automationexercise.com' }}
-        run: npm run test:ci
+        run: npm run test:smoke
+
+      - name: Run non-smoke suite
+        env:
+          CI: true
+          BLOB_NAME: non-smoke
+          BASE_URL: ${{ vars.BASE_URL || 'https://automationexercise.com' }}
+        run: npm run test:non-smoke
+
+      # Combine both blob reports into one HTML report plus
+      # reports/playwright-results.json and reports/junit-results.xml.
+      - name: Merge reports
+        if: ${{ !cancelled() }}
+        run: |
+          mkdir -p all-blob-reports
+          find blob-report -name '*.zip' -exec cp {} all-blob-reports/ \;
+          if [ -n "$(ls -A all-blob-reports)" ]; then
+            npx playwright merge-reports --config merge.config.ts ./all-blob-reports
+          else
+            echo "No blob reports found; skipping merge."
+          fi
 
       - name: Collect & analyze RCA
         if: always()
@@ -77,3 +104,30 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 14
+
+      - name: Upload report for GitHub Pages
+        id: pages-artifact
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && hashFiles('playwright-report/index.html') != '' }}
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: playwright-report/
+
+  # Publishes the merged report at https://<user>.github.io/qa-ai-level3/
+  # for main only, including runs where tests failed.
+  deploy-report:
+    needs: e2e-and-api
+    if: ${{ !cancelled() && needs.e2e-and-api.outputs.report-uploaded == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

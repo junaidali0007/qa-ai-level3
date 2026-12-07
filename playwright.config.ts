@@ -13,12 +13,22 @@ export default defineConfig({
   expect: {
     timeout: 10_000,
   },
-  reporter: [
-    ["list"],
-    ["html", { outputFolder: "playwright-report", open: "never" }],
-    ["json", { outputFile: "reports/playwright-results.json" }],
-    ["junit", { outputFile: "reports/junit-results.xml" }],
-  ],
+  // On CI each suite (smoke, non-smoke) writes a blob report; the workflow
+  // merges them into one HTML/JSON/JUnit set using merge.config.ts.
+  reporter: process.env.CI
+    ? [
+        ["list"],
+        [
+          "blob",
+          { outputDir: `blob-report/${process.env.BLOB_NAME ?? "run"}` },
+        ],
+      ]
+    : [
+        ["list"],
+        ["html", { outputFolder: "playwright-report", open: "never" }],
+        ["json", { outputFile: "reports/playwright-results.json" }],
+        ["junit", { outputFile: "reports/junit-results.xml" }],
+      ],
   use: {
     baseURL: process.env.BASE_URL || "https://automationexercise.com",
     trace: "retain-on-failure",
