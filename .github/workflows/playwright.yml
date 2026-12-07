@@ -111,6 +111,7 @@ jobs:
         uses: actions/upload-pages-artifact@v4
         with:
           path: playwright-report/
+          name: github-pages-${{ github.run_attempt }}
 
   # Publishes the merged report at https://<user>.github.io/qa-ai-level3/
   # for main only, including runs where tests failed.
@@ -131,3 +132,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
