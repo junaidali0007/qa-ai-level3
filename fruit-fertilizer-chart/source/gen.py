@@ -2,7 +2,7 @@
 """Generates chart.html — vector recreation of the Urdu fruit fertilizer chart."""
 import re, sys, pathlib
 
-FONTS = str(pathlib.Path(__file__).resolve().parent / "fonts")
+FONTS = str(pathlib.Path(__file__).resolve().parent.parent / "editable" / "fonts")
 OUT = pathlib.Path(sys.argv[1])
 
 DASH = "—"
@@ -91,6 +91,18 @@ DEFS = """
 def shine(cx, cy, rx, ry):
     return f'<ellipse cx="{cx}" cy="{cy}" rx="{rx}" ry="{ry}" fill="#ffffff" fill-opacity=".38"/>'
 
+ART_BODY = {}
+FR = {"1/2": "½", "1/4": "¼", "3/4": "¾"}
+def uni(v):
+    """plain-text value for Illustrator: '1 1/2~2' -> '1½ تا 2'"""
+    if v == DASH: return DASH
+    def one(t):
+        t = t.strip()
+        for k, r in FR.items():
+            t = t.replace(" " + k, r).replace(k, r)
+        return t
+    return " تا ".join(one(x) for x in v.split("~"))
+
 def art(kind):
     sh = '<ellipse cx="70" cy="92" rx="54" ry="5.5" fill="#e9eaee"/><ellipse cx="70" cy="92" rx="40" ry="4" fill="#dcdde3"/>'
     g = sh
@@ -152,7 +164,8 @@ def art(kind):
         for (cx, cy, k) in [(56, 60, "olG"), (76, 56, "olB"), (96, 60, "olG"), (66, 76, "olG"), (88, 78, "olB"),
                             (110, 74, "olG"), (46, 78, "olB"), (118, 52, "olB"), (78, 90, "olG")]:
             g += f'<ellipse cx="{cx}" cy="{cy}" rx="10" ry="8" fill="url(#{k})"/>' + shine(cx-3, cy-3, 3, 1.6)
-    return f'<svg class="art" viewBox="0 0 140 100" xmlns="http://www.w3.org/2000/svg">{g}</svg>'
+    ART_BODY[kind] = g
+    return f'<svg class="art" data-kind="{kind}" viewBox="0 0 140 100" xmlns="http://www.w3.org/2000/svg">{g}</svg>'
 
 # ---------------------------------------------------------------- html
 body = []
@@ -164,15 +177,16 @@ for i, (kind, name, sub, stages, method) in enumerate(ROWS):
             subh = f'<span class="sub">{sub}</span>' if sub else ""
             tr += (f'<td class="fruit" rowspan="2"><div class="fname">{name}{subh}</div>{art(kind)}</td>')
         tr += f'<td class="stage">{st[0]}</td>'
-        tr += "".join(f'<td class="v">{val(x)}</td>' for x in st[1:])
+        tr += "".join(f'<td class="v" data-txt="{uni(x)}">{val(x)}</td>' for x in st[1:])
         if j == 0:
             tr += f'<td class="method" rowspan="2">{method}</td>'
         body.append(tr + "</tr>")
 
 html = f"""<!DOCTYPE html><html lang="ur" dir="rtl"><head><meta charset="utf-8">
 <style>
-@font-face {{ font-family: Nastaliq; src: url('file://{FONTS}/NotoNastaliqUrdu.ttf'); font-weight: 400 700; }}
-@font-face {{ font-family: Num; src: url('file://{FONTS}/Roboto.ttf'); font-weight: 100 900; }}
+@font-face {{ font-family: Nastaliq; src: url('file://{FONTS}/NotoNastaliqUrdu-Regular.ttf'); font-weight: 400 500; }}
+@font-face {{ font-family: Nastaliq; src: url('file://{FONTS}/NotoNastaliqUrdu-Bold.ttf'); font-weight: 600 700; }}
+@font-face {{ font-family: Num; src: url('file://{FONTS}/Roboto-Regular.ttf'); font-weight: 100 900; }}
 @page {{ margin: 0; }}
 html, body {{ margin: 0; padding: 0; background: #fff; }}
 .sheet {{ width: 1240px; padding: 34px 40px 40px; box-sizing: border-box; font-family: Nastaliq, serif; color: #1b1b1b; }}
@@ -218,4 +232,8 @@ td.method {{ font-size: 15.5px; line-height: 2.25; text-align: justify; text-ali
 <svg width="0" height="0" style="position:absolute"><defs>{DEFS}</defs></svg>
 </body></html>"""
 OUT.write_text(html, encoding="utf-8")
+if len(sys.argv) > 2:  # standalone vector art files for Illustrator
+    d = pathlib.Path(sys.argv[2]); d.mkdir(parents=True, exist_ok=True)
+    for k, g in ART_BODY.items():
+        (d / f"{k}.svg").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="140" height="100" viewBox="0 0 140 100"><defs>{DEFS}</defs>{g}</svg>', encoding="utf-8")
 print("wrote", OUT)
